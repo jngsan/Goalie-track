@@ -23,10 +23,55 @@ Chaque collection est un tableau JSON stocké dans `localStorage` sous la clé i
 | `goalietrack.docs` | Documents (liens) | `id`, `athleteId`, `folderId`, `name`, `url`, `date`, `note` |
 | `goalietrack.notes` | Notes | `id`, `athleteId`, `date`, `tag`, `text`, `createdAt` |
 | `goalietrack.contacts` | Répertoire commun | `id`, `name`, `cat`, `org`, `phone`, `email`, `note` |
-| `goalietrack.config` | Réglages | `saveTypes`, `shotTypes`, `exits`, `skills`, `contactCats`, `access` (onglet → niveau) |
+| `goalietrack.config` | Réglages | `schema` (2), `saveTypes`, `shotTypes`, `exits`, `skills`, `contactCats` (listes de `{id, label, off?}`), `access` (onglet → niveau) |
 | `goalietrack.theme` | Thème | `auto`, `light` ou `dark` |
 
 Les fichiers vidéo des séances sont stockés à part, dans la base IndexedDB `goalietrack-files` (magasin `videos`), sous l’identifiant de la vidéo.
+
+## Codes stables (schéma 2)
+
+Les données enregistrent un **code**, jamais le libellé affiché. Renommer un libellé dans Réglages ne touche donc pas l’historique, et une version anglaise n’aura qu’à traduire les libellés.
+
+| Champ | Codes |
+|---|---|
+| `events.saveType` | `glove`, `blocker`, `butterfly`, `half_butterfly`, `stick`, `pad`, `body`, `vh_rvh`, `scramble`, `freeze` |
+| `events.shotType` | `clean`, `screened`, `breakaway`, `one_timer`, `tip`, `rebound`, `rush`, `off_draw` |
+| `events.exit` | `behind`, `front`, `pass_left`, `pass_right`, `pass_center`, `freeze`, `clear`, `dump` |
+| `events.zone` | `behind`, `point`, `slot_low`, `slot_high`, `tight_l` / `tight_r`, `circle_l` / `circle_r`, `board_l` / `board_r` |
+| `evals.scores` | clés : `skating`, `positioning`, `rebounds`, `reading`, `stick`, `mental` |
+| `contacts.cat` | `goalie_coach`, `coach`, `strength`, `clinic`, `club`, `gear`, `other` |
+| `trainings.status` | `planned`, `done`, `cancelled` |
+| `trainings.otype` | `strength`, `mobility`, `reflexes`, `explosive`, `cardio`, `vision`, `recovery` |
+| `goals.status` | `active`, `reached`, `dropped` |
+| `medstatus.status` | `fit`, `restricted`, `unavailable` |
+| `medical.kind` | `injury`, `test`, `checkup`, `other` |
+| `notes.tag` | `match`, `training`, `mental`, `gear`, `other` |
+| `clips.tag` | `goal`, `key_save`, `review`, `positive` |
+| `matches.comp` | `league`, `cup`, `friendly`, `tournament` |
+
+- Un élément ajouté dans Réglages reçoit un code `c_…`. Un élément retiré reste dans la liste avec `off: true` : il n’est plus proposé à la saisie, mais l’historique garde son libellé.
+- Migration : au chargement (et après un import), si `config.schema` est absent ou inférieur à 2, les anciens libellés français sont convertis en codes. Une valeur inconnue (élément ajouté à la main dans une ancienne version) devient son propre code. En ligne, seul l’admin lance la migration.
+
+## Version en ligne : niveaux de partage
+
+Les données partagées sont rangées en trois niveaux : `pub` (tous, invités compris), `sens` (Édition et Admin) et `own` (Admin seulement). Chaque collection va dans le niveau choisi pour **son onglet** dans Réglages › Accès par dossier. Un onglet réservé n’est donc jamais envoyé à l’appareil d’un rôle inférieur.
+
+| Onglet | Collections | Par défaut | Minimum |
+|---|---|---|---|
+| Matchs (et Vue d’ensemble, Analyse, Rapports) | `matches`, `events` | `pub` | – |
+| Entraînements | `trainings`, `sheets`, `tvideos` | `pub` | – |
+| Clips vidéo | `clips` | `pub` | – |
+| Évaluations et objectifs | `goals`, `evals` | `sens` | – |
+| Notes | `notes` | `sens` | – |
+| Informations du gardien | `infos` (partie privée) | `sens` | `sens` |
+| Contacts | `contacts` | `sens` | `sens` |
+| Médical et physique | `medical`, `medstatus` | `own` | `own` |
+| – | `athletes`, `config`, `exlib`, `infos` (carte publique) | `pub` | – |
+| Documents | `folders`, `docs` | selon le niveau de chaque dossier | – |
+
+- La carte publique d’un gardien contient seulement : prénom, nom, catégorie, club, équipe, numéro, main de la mitaine, style, saisons. Taille, poids, date de naissance, statut de mineur et coordonnées restent dans la partie privée.
+- Quand l’admin change un niveau d’accès, chaque collection concernée est réécrite dans son nouveau niveau et effacée de l’ancien.
+- Ces niveaux ne protègent que si la plateforme refuse vraiment la lecture de `sens` et `own` aux rôles inférieurs : c’est à vérifier côté serveur.
 
 ## Coordonnées des schémas
 

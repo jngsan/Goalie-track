@@ -40,7 +40,10 @@ Les statistiques se filtrent par saison, par club ou sélection, et par catégor
 - En local, tout est enregistré dans le navigateur (`localStorage`), sur un seul appareil. Les fichiers vidéo des entraînements vont dans IndexedDB.
 - Exporte une sauvegarde régulière : **Réglages › Exporter une sauvegarde (.json)**.
 - Les rôles Admin / Édition / Invité sont réels seulement dans la version publiée sur Claude, où les données sont partagées et séparées par niveau d’accès. Ici, le rôle dans Réglages sert à tester l’affichage.
+- En ligne, **Réglages › Accès par dossier** décide aussi quelles données sont envoyées à chaque rôle : un dossier réservé n’arrive jamais sur l’appareil d’un invité. Par défaut, les invités ne reçoivent ni les notes, ni les évaluations, ni les objectifs, ni la taille, le poids ou l’âge du gardien. Le médical reste réservé à l’admin.
+- Les données enregistrent des codes stables (`glove`, `planned`…) et non les libellés : renommer un élément dans Réglages met à jour tout l’historique. Les données d’une ancienne version sont converties automatiquement au premier chargement.
 - Modèle de données : [docs/modele-de-donnees.md](docs/modele-de-donnees.md).
+- Le site utilise les polices du système : rien n’est chargé depuis Google ni depuis un autre service au démarrage.
 
 ## Limites connues
 

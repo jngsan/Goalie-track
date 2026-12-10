@@ -5,169 +5,191 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GoalieTrack</title>
 <link rel="icon" href="assets/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
+/* Style sobre tiré de la patinoire : rouge des lignes = buts encaissés et points faibles ; bleu de la ligne bleue = arrêts et actions ; le reste en gris.
+   Polices du système : rien n'est chargé depuis Google (nLPD), et l'app marche hors ligne. */
 :root{
-  --navy:#0B1B33; --blue:#1E8FF0; --btn:#0B6FD0; --link:#0B6FD0; --red:#D7263D; --red-ink:#C0182F;
-  --bg:#F3F6FA; --surface:#FFFFFF; --text:#0B1B33; --muted:#5B6B82; --line:#D5DEE9; --soft:#E6ECF3; --chip:#3E4F68;
-  --plate:#0B1B33; --plate2:#14304F; --platemuted:#B8C6DA; --tint:#DCEBFB; --tint-ink:#0B4F94;
-  --redtint:#FBE6E9; --redtint-ink:#A3142A; --oktint:#E4F4EA; --ok-ink:#1C6B3A; --warntint:#FFF6E6; --warn-ink:#6B4A00; --warnline:#F0D49A;
-  --ice:#F7FAFD; --rink:#9AAAC0;
-  --f:"Barlow","Segoe UI",system-ui,-apple-system,sans-serif; --fc:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --blue:#1D5FA6; --btn:#1D5FA6; --on-btn:#FFFFFF; --link:#164C86; --red:#C3262D; --red-ink:#A01E24;
+  --bg:#F4F6F8; --surface:#FFFFFF; --text:#18212C; --muted:#5D6A79; --line:#DCE2E9; --soft:#ECF0F4; --chip:#3B4756;
+  --tint:#E6EEF7; --tint2:#C7D9EE; --tint-ink:#164C86; --navy:#18212C;
+  --redtint:#FBE9EA; --redtint-ink:#A01E24; --oktint:#E5F3EA; --ok-ink:#1C6B3A; --warntint:#FFF6E6; --warn-ink:#6B4A00; --warnline:#F0D49A;
+  --ice:#F8FAFB; --rink:#9AA7B6;
+  --f:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif; --fc:var(--f);
   color-scheme:light;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#07111F; --surface:#0F1F36; --text:#E8EEF6; --muted:#9AAAC0; --line:#22385A; --soft:#18304F; --chip:#C3D0E2;
-    --plate:#142A4A; --plate2:#1C3A60; --tint:#16365C; --tint-ink:#9CCBFF; --link:#5DB0FF;
-    --redtint:#3A1620; --redtint-ink:#FF8E9B; --red-ink:#FF6B7D; --oktint:#123A26; --ok-ink:#7CD9A0; --warntint:#3A2E10; --warn-ink:#F2CF7A; --warnline:#6B5520;
-    --ice:#0B1A2E; --rink:#4E6584; color-scheme:dark;
+    --bg:#11161D; --surface:#171E27; --text:#E6EBF1; --muted:#97A3B1; --line:#2A3441; --soft:#212A35; --chip:#C3CCD7;
+    --blue:#5B9BE0; --btn:#5B9BE0; --on-btn:#0D1520; --link:#8DBAEC; --red:#E0565C; --red-ink:#F08A8F;
+    --tint:#1A2B40; --tint2:#22416A; --tint-ink:#8DBAEC; --navy:#E6EBF1;
+    --redtint:#3A1D22; --redtint-ink:#F08A8F; --oktint:#14301F; --ok-ink:#7CD9A0; --warntint:#33290F; --warn-ink:#F2CF7A; --warnline:#6B5520;
+    --ice:#141B24; --rink:#4A5868; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#07111F; --surface:#0F1F36; --text:#E8EEF6; --muted:#9AAAC0; --line:#22385A; --soft:#18304F; --chip:#C3D0E2;
-  --plate:#142A4A; --plate2:#1C3A60; --tint:#16365C; --tint-ink:#9CCBFF; --link:#5DB0FF;
-  --redtint:#3A1620; --redtint-ink:#FF8E9B; --red-ink:#FF6B7D; --oktint:#123A26; --ok-ink:#7CD9A0; --warntint:#3A2E10; --warn-ink:#F2CF7A; --warnline:#6B5520;
-  --ice:#0B1A2E; --rink:#4E6584; color-scheme:dark;
+  --bg:#11161D; --surface:#171E27; --text:#E6EBF1; --muted:#97A3B1; --line:#2A3441; --soft:#212A35; --chip:#C3CCD7;
+  --blue:#5B9BE0; --btn:#5B9BE0; --on-btn:#0D1520; --link:#8DBAEC; --red:#E0565C; --red-ink:#F08A8F;
+  --tint:#1A2B40; --tint2:#22416A; --tint-ink:#8DBAEC; --navy:#E6EBF1;
+  --redtint:#3A1D22; --redtint-ink:#F08A8F; --oktint:#14301F; --ok-ink:#7CD9A0; --warntint:#33290F; --warn-ink:#F2CF7A; --warnline:#6B5520;
+  --ice:#141B24; --rink:#4A5868; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--f)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--f);font-variant-numeric:tabular-nums}
 a{color:var(--link)}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-h1,h2,h3{font-family:var(--fc);line-height:1.15;margin:0}
-h1{font-size:2rem} h2{font-size:1.35rem} h3{font-size:1.1rem}
-.muted{color:var(--muted)} .small{font-size:.875rem}
+h1,h2,h3{font-family:var(--f);font-weight:600;letter-spacing:-.01em;line-height:1.25;margin:0}
+h1{font-size:1.6rem} h2{font-size:1.05rem} h3{font-size:1rem}
+.muted{color:var(--muted)} .small{font-size:.86rem}
 .app{display:flex;flex-wrap:wrap;min-height:100vh}
-.side{flex:0 0 260px;background:var(--navy);color:#fff;padding:24px 14px;display:flex;flex-direction:column;gap:2px}
-.side .brand{padding:0 12px 16px}
-.side a{color:#C9D6E8;text-decoration:none;padding:9px 12px;border-radius:8px}
-.side a:hover{background:#14304F;color:#fff}
-.side a[aria-current="page"]{background:#14304F;color:#fff;font-weight:600}
-.side hr{border:0;border-top:1px solid #22385A;margin:10px 0;width:100%}
-.side .who{display:flex;gap:10px;align-items:center;background:#14304F;border-radius:10px;padding:10px;margin:0 0 12px;color:#fff;text-decoration:none}
-.brand{font:700 1.6rem/1 var(--fc)} .brand b{color:var(--blue);font-weight:700}
+/* Menu clair, l'onglet actif marqué par un trait bleu */
+.side{flex:0 0 240px;background:var(--bg);color:var(--text);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:2px}
+.side .brand{padding:0 10px 14px}
+.side a{color:var(--text);text-decoration:none;padding:7px 10px;border-radius:4px;font-size:.94rem}
+.side a:hover{background:var(--soft)}
+.side a[aria-current="page"]{background:var(--surface);box-shadow:inset 3px 0 0 var(--blue);font-weight:600}
+.side hr{border:0;border-top:1px solid var(--line);margin:10px 0;width:100%}
+.side .who{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:8px 10px;margin:0 0 12px;line-height:1.3}
+.side .who small{color:var(--muted)}
+.brand{font:700 1.1rem/1 var(--f);letter-spacing:-.01em} .brand b{color:var(--red);font-weight:700}
 .mtop{display:none}
-.main{flex:999 1 560px;min-width:0;padding:28px;max-width:1180px}
+.main{flex:999 1 560px;min-width:0;padding:28px 36px 48px;max-width:1180px}
 @media (max-width:899px){
   .side{display:none}
-  .mtop{display:block;width:100%}
-  .main{padding:16px}
+  .mtop{display:block;width:100%;position:sticky;top:0;z-index:5}
+  .main{padding:18px 16px 40px}
 }
-.mbar{background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.mbar .brand{font-size:1.35rem}
-.whochip{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;background:#14304F;border-radius:999px;padding:5px 12px 5px 5px;min-height:44px}
-.whochip .n{width:32px;height:32px;border-radius:50%;border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;font:700 .95rem var(--fc)}
-.whochip span{display:flex;flex-direction:column;line-height:1.15}
-.whochip small{color:#B8C6DA}
-.mnav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
-.mnav a{flex:0 0 auto;white-space:nowrap;text-decoration:none;color:var(--chip);border-radius:999px;padding:8px 14px;font-size:.9rem;font-weight:500}
-.mnav a[aria-current="page"]{background:var(--navy);color:#fff;font-weight:600}
-:root[data-theme="dark"] .mnav a[aria-current="page"]{background:var(--btn)}
+.mbar{background:var(--surface);color:var(--text);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.whochip{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;color:var(--text);text-decoration:none;min-height:44px;line-height:1.2;text-align:right}
+.whochip small{color:var(--muted)}
+.mnav{display:flex;overflow-x:auto;padding:0 8px;background:var(--surface);border-bottom:1px solid var(--line);scrollbar-width:none}
+.mnav a{flex:0 0 auto;white-space:nowrap;text-decoration:none;color:var(--muted);padding:10px 10px;font-size:.92rem;border-bottom:2px solid transparent}
+.mnav a[aria-current="page"]{color:var(--text);font-weight:600;border-bottom-color:var(--blue)}
 .head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
-.stack{display:flex;flex-direction:column;gap:16px}
-.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.stack{display:flex;flex-direction:column;gap:20px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 .row>*{flex:1 1 300px;min-width:0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
 .card>h2{margin-bottom:10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:600;cursor:pointer;text-decoration:none}
-.btn-primary{background:var(--btn);border-color:var(--btn);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:600;font-size:.94rem;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--muted)}
+.btn-primary{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
+.btn-primary:hover{border-color:var(--btn);filter:brightness(1.08)}
 .btn-danger{color:var(--red-ink);border-color:transparent;background:transparent}
-.btn-sm{min-height:36px;padding:0 12px;font-size:.9rem}
+.btn-sm{min-height:34px;padding:0 10px;font-size:.88rem}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
+@media (pointer:coarse){.btn{min-height:44px}}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
+/* Filtres : boutons rectangulaires, la sélection en bleu pâle */
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--surface);color:var(--chip);border-radius:999px;padding:6px 12px;font-size:.9rem;cursor:pointer;min-height:36px}
-.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
-:root[data-theme="dark"] .chip.on{background:var(--btn);border-color:var(--btn)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.on,:root:not([data-theme="light"]) .mnav a[aria-current="page"]{background:var(--btn);border-color:var(--btn)}}
-.seg{display:flex;background:var(--soft);border-radius:10px;padding:4px;gap:4px}
-.seg button{flex:1;min-height:40px;border:0;border-radius:8px;background:transparent;color:var(--chip);cursor:pointer;font-weight:500}
-.seg button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--line)}
-.plate{background:var(--plate);color:#fff;border-radius:14px;padding:20px;display:flex;flex-wrap:wrap;gap:20px;align-items:center}
-.plate .num{font:700 clamp(4rem,12vw,6.5rem)/.85 var(--fc);color:transparent;-webkit-text-stroke:2px var(--blue);min-width:1.3ch;text-align:center}
-.plate .nm{font:700 clamp(1.7rem,5vw,2.4rem)/1 var(--fc)}
-.plate .sub{color:var(--platemuted);margin-top:4px}
-.plate .badge{display:inline-block;margin-top:8px;font-size:.8rem;font-weight:600;background:#14304F;color:#8CC6FF;border-radius:6px;padding:2px 8px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;flex:2 1 380px}
-.kpi b{display:block;font:700 2rem/1 var(--fc)}
-.kpi span{color:var(--platemuted);font-size:.8rem}
-@media (max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.list{display:flex;flex-direction:column;gap:10px}
-.item{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);text-decoration:none;width:100%;text-align:left;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--chip);border-radius:4px;padding:5px 11px;font-size:.88rem;cursor:pointer;min-height:34px}
+.chip:hover{border-color:var(--muted)}
+.chip.on{background:var(--tint);border-color:var(--blue);color:var(--tint-ink);font-weight:600}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--surface)}
+.seg button{flex:1;min-height:40px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--chip);cursor:pointer;font-weight:500}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--tint);color:var(--tint-ink);font-weight:600}
+/* En-tête du gardien : nom, une ligne de contexte, puis les chiffres de la saison sur une ligne */
+.plate{display:flex;flex-direction:column;gap:14px;padding-bottom:4px}
+.plate .nm{font:600 1.6rem/1.2 var(--f);letter-spacing:-.01em}
+.plate .sub{color:var(--muted);margin-top:4px}
+.plate .badge{display:inline-block;margin-left:8px;vertical-align:2px;font-size:.78rem;font-weight:600;background:var(--soft);color:var(--chip);border-radius:3px;padding:1px 7px}
+.kpis{display:flex;flex-wrap:wrap;row-gap:12px;margin:0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpi{display:flex;flex-direction:column-reverse;padding-right:26px;margin-right:26px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0;margin-right:0}
+.kpi b{display:block;font:600 1.45rem/1.2 var(--f)}
+.kpi span{color:var(--muted);font-size:.84rem}
+@media (max-width:520px){.kpis{display:grid;grid-template-columns:1fr 1fr}.kpi{margin-right:0;padding-right:12px}.kpi:nth-child(2n){border-right:0;padding-left:14px}.kpi b{font-size:1.2rem}}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:11px 14px;color:var(--text);text-decoration:none;width:100%;text-align:left;cursor:pointer}
+a.item:hover{border-color:var(--muted)}
 .item .grow{flex:1;min-width:0;display:flex;flex-direction:column}
-.item.active{outline:2px solid var(--blue)}
-.jersey{width:52px;height:52px;flex:0 0 52px;border-radius:10px;background:var(--navy);display:flex;align-items:center;justify-content:center;font:700 1.7rem var(--fc);color:transparent;-webkit-text-stroke:1.5px var(--blue)}
-.date{width:46px;flex:0 0 46px;text-align:center;line-height:1.1}
-.date b{display:block;font:700 1.4rem var(--fc)}
+.item.active{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.jersey{width:40px;height:40px;flex:0 0 40px;border-radius:4px;background:var(--soft);color:var(--text);display:flex;align-items:center;justify-content:center;font:600 1rem var(--f)}
+.date{width:46px;flex:0 0 46px;text-align:center;line-height:1.15}
+.date b{display:block;font:600 1.2rem var(--f)}
 .date span{font-size:.75rem;color:var(--muted)}
-.tag{display:inline-block;font-size:.75rem;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--soft);color:var(--chip);white-space:nowrap}
+.tag{display:inline-block;font-size:.76rem;font-weight:600;border-radius:3px;padding:1px 7px;background:var(--soft);color:var(--chip);white-space:nowrap}
 .tag.blue{background:var(--tint);color:var(--tint-ink)} .tag.red{background:var(--redtint);color:var(--redtint-ink)} .tag.ok{background:var(--oktint);color:var(--ok-ink)}
-.low{color:var(--red-ink);font-weight:700}
-.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;display:block}
+.low{color:var(--red-ink);font-weight:600}
+.bar{height:6px;border-radius:1px;background:var(--soft);overflow:hidden;display:block}
 .bar>i{display:block;height:100%;background:var(--blue)}
 .bar>i.red{background:var(--red)}
 .tblwrap{overflow-x:auto}
 table.tbl{width:100%;border-collapse:collapse;font-size:.92rem;min-width:520px}
-.tbl th{text-align:left;color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
-.tbl td{padding:9px 6px;border-bottom:1px solid var(--soft);vertical-align:middle}
+.tbl th{text-align:left;color:var(--muted);font-weight:600;padding:9px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--soft);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .n{text-align:right}
+.tbl tr[data-href]{cursor:pointer}
+.tbl tr[data-href]:hover td{background:var(--soft)}
+.mt td:nth-child(n+3){white-space:nowrap}
+@media (max-width:520px){.mt th:nth-child(4),.mt td:nth-child(4){display:none}.mt th,.mt td{padding-left:4px;padding-right:4px}}
 .empty{text-align:center;padding:48px 16px;color:var(--muted)}
 .empty h2{color:var(--text);margin-bottom:6px}
-.notice{border-radius:10px;padding:10px 14px;font-size:.92rem;background:var(--warntint);color:var(--warn-ink);border:1px solid var(--warnline)}
-.lockbar{display:flex;gap:10px;align-items:center;background:var(--plate);color:#fff;border-radius:10px;padding:10px 14px;font-size:.92rem}
+.notice{border-radius:4px;padding:10px 14px;font-size:.92rem;background:var(--warntint);color:var(--warn-ink);border:1px solid var(--warnline)}
+.lockbar{display:flex;gap:10px;align-items:center;background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:10px 14px;font-size:.92rem}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 14px}
 .fld{display:flex;flex-direction:column;gap:4px}
 .fld.wide{grid-column:1/-1}
 .fld label{font-size:.85rem;font-weight:600;color:var(--muted)}
-.fld input,.fld select,.fld textarea,input.in,select.in{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;width:100%}
+.fld input,.fld select,.fld textarea,input.in,select.in{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;min-height:40px;width:100%}
 .fld textarea{min-height:90px;resize:vertical}
 .chk{display:flex;gap:8px;align-items:center;font-weight:500;color:var(--text)!important;font-size:.95rem!important}
-.chk input{width:20px;height:20px;accent-color:var(--btn)}
-dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--surface);color:var(--text);max-height:calc(100vh - 40px);overflow:auto}
-dialog::backdrop{background:rgba(7,17,31,.55)}
+.chk input{width:18px;height:18px;accent-color:var(--btn)}
+dialog{border:1px solid var(--line);border-radius:6px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--surface);color:var(--text);max-height:calc(100vh - 40px);overflow:auto}
+dialog::backdrop{background:rgba(17,22,29,.5)}
 .dform{padding:20px;display:flex;flex-direction:column;gap:14px}
 .dform .acts{display:flex;gap:8px;align-items:center}
 .err{color:var(--red-ink);margin:0;font-weight:600}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);opacity:0;transition:.2s;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;pointer-events:none;z-index:50;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);opacity:0;transition:.2s;background:#18212C;color:#fff;padding:9px 16px;border-radius:4px;font-weight:600;pointer-events:none;z-index:50;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 figure{margin:0}
-figcaption{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+figcaption{font-size:.86rem;font-weight:600;color:var(--muted);margin-bottom:8px}
 svg.pad{width:100%;height:auto;display:block;touch-action:manipulation}
 svg.pad.clickable{cursor:crosshair}
 .legend{display:flex;gap:16px;font-size:.85rem;color:var(--chip);margin-top:6px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.heat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border:5px solid var(--red);border-bottom:0;border-radius:4px 4px 0 0;padding:4px;max-width:420px}
-.heat div{min-height:64px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;text-align:center}
-.heat b{font:700 1.25rem var(--fc)} .heat span{font-size:.72rem}
+/* Le filet : les zones solides restent calmes, seule la zone faible ressort en rouge */
+.heat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border:6px solid var(--red);border-bottom:0;border-radius:3px 3px 0 0;padding:8px 8px 0;max-width:420px;background:var(--bg)}
+.heat div{min-height:60px;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;text-align:center}
+.heat b{font:600 1.1rem var(--f)} .heat span{font-size:.74rem;opacity:.85}
+.heatkey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted);margin-top:10px}
+.heatkey i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .brow{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) 64px 44px;gap:10px;align-items:center;font-size:.92rem;padding:3px 0}
-.brow strong{text-align:right}
+.brow strong{text-align:right;font-weight:600}
 .brow em{font-style:normal;color:var(--muted);font-size:.8rem;text-align:right}
+.weak{display:flex;flex-direction:column}
+.weak>div{padding:9px 0;border-bottom:1px solid var(--soft)}
+.weak>div:last-child{border-bottom:0}
+.weak .wr{display:flex;justify-content:space-between;gap:10px}
+.meter{position:relative;height:6px;background:var(--soft);border-radius:1px;margin-top:7px}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--red);border-radius:1px}
+.meter::after{content:"";position:absolute;left:70%;top:-4px;bottom:-4px;width:2px;background:var(--text);opacity:.45}
 .tree .frow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--soft)}
-.ext{font-size:.7rem;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--chip)}
-.report{background:#fff;color:#0B1B33;border:1px solid var(--line);border-radius:6px;padding:32px;max-width:794px}
-.sheet{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
-.sheet-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline;border-bottom:2px solid var(--blue);padding-bottom:8px;margin-bottom:12px}
+.ext{font-size:.7rem;font-weight:700;border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--chip)}
+.report{background:#fff;color:#18212C;border:1px solid var(--line);border-radius:6px;padding:32px;max-width:794px}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px}
+.sheet-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
 .sheet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
-.zone{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;break-inside:avoid}
+.zone{border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px;break-inside:avoid}
 .zhead{display:flex;gap:8px;align-items:center}
-.zhead .zn{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font:700 1rem var(--fc)}
-.zone input,.zone textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-height:40px}
+.zhead .zn{width:28px;height:28px;flex:0 0 28px;border-radius:4px;background:var(--soft);color:var(--text);display:flex;align-items:center;justify-content:center;font:600 .95rem var(--f)}
+.zone input,.zone textarea{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%;min-height:40px}
 .zone textarea{min-height:64px;resize:vertical}
 svg.draw.on{touch-action:none;cursor:crosshair}
-.item.kglace{border-left:5px solid var(--blue)}.item.khors{border-left:5px solid var(--ok-ink)}
-.prog input{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;min-width:70px;min-height:40px}
-.vwrap{position:relative;background:#000;border-radius:8px;overflow:hidden}
+.item.kglace{box-shadow:inset 3px 0 0 var(--blue)}.item.khors{box-shadow:inset 3px 0 0 var(--ok-ink)}
+.prog input{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:6px 8px;width:100%;min-width:70px;min-height:40px}
+.vwrap{position:relative;background:#000;border-radius:4px;overflow:hidden}
 .vwrap video{width:100%;display:block;max-height:70vh}
 .swatch{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid var(--line)}
 .syncdot{font-size:.8rem}
 @media print{
   @page{size:A4;margin:12mm}
-  :root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#fff;--surface:#fff;--text:#0B1B33;--muted:#5B6B82;--line:#C9D3E0;--soft:#E6ECF3;--tint:#DCEBFB;--ice:#F7FAFD;--rink:#9AAAC0;color-scheme:light}
+  :root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#fff;--surface:#fff;--text:#18212C;--muted:#5D6A79;--line:#C9D1DB;--soft:#ECF0F4;--tint:#E6EEF7;--tint2:#C7D9EE;--tint-ink:#164C86;--blue:#1D5FA6;--red:#C3262D;--red-ink:#A01E24;--ice:#F8FAFB;--rink:#9AA7B6;color-scheme:light}
   body{background:#fff}
   .side,.mtop,.toast,.noprint{display:none!important}
   .main>*:not(.printable){display:none!important}
@@ -175,7 +197,7 @@ svg.draw.on{touch-action:none;cursor:crosshair}
   #report,.sheet{border:0;padding:0;max-width:none}
   .sheet-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6mm}
   .zone svg{height:56mm;width:auto;margin:0 auto}
-  .zone input,.zone textarea{border:0;border-bottom:1px solid #C9D3E0;border-radius:0;padding:2px 0;min-height:0;resize:none}
+  .zone input,.zone textarea{border:0;border-bottom:1px solid #C9D1DB;border-radius:0;padding:2px 0;min-height:0;resize:none}
   .zone textarea{height:15mm}
   .prog input{border:0;padding:0;min-height:0}
 }
@@ -238,11 +260,19 @@ const mine = k => list(k).filter(x => same(x.athleteId, activeId()));
 
 /* ================= Compte en ligne (données partagées, droits par niveau) =================
    pub  : lisible par tous les invités, modifiable par Édition et Admin
-   sens : coordonnées et dossiers protégés, réservés à Édition et Admin
-   own  : médical et dossiers admin, réservés au propriétaire (Admin)            */
-const BUCKET = {[K.athletes]:'pub', [K.matches]:'pub', [K.trainings]:'pub', [K.goals]:'pub', [K.clips]:'pub', [K.evals]:'pub', [K.notes]:'pub', [K.contacts]:'sens', [K.config]:'pub', [K.tvideos]:'pub', [K.exlib]:'pub', [K.medical]:'own', [K.medstatus]:'own'};
+   sens : réservé à Édition et Admin
+   own  : réservé au propriétaire (Admin)
+   Chaque collection va dans le niveau choisi pour son onglet dans Réglages › Accès par dossier :
+   un onglet réservé ne masque pas seulement l’affichage, ses données ne sont pas envoyées aux autres rôles. */
+const TAB_OF = {[K.matches]:'matchs', [K.events]:'matchs', [K.trainings]:'entrainements', [K.sheets]:'entrainements', [K.tvideos]:'entrainements',
+  [K.clips]:'clips', [K.goals]:'objectifs', [K.evals]:'objectifs', [K.notes]:'notes', [K.medical]:'medical', [K.medstatus]:'medical', [K.contacts]:'contacts', [K.infos]:'infos'};
+// Collections synchronisées en un seul document {v}. Athletes, config et exlib restent lisibles par tous (pub).
+const SYNCED = [K.athletes, K.config, K.exlib, K.matches, K.trainings, K.tvideos, K.clips, K.goals, K.evals, K.notes, K.medical, K.medstatus, K.contacts];
+const BUCKETS = ['pub', 'sens', 'own'];
 const LEVEL_BUCKET = {read:'pub', edit:'sens', admin:'own'};
-const PUB_FIELDS = ['athleteId','firstName','lastName','cat','club','team','number','height','weight','catches','style','gear','seasons','minor','updatedAt'];
+const bucketOf = k => { const t = TAB_OF[k]; return t ? LEVEL_BUCKET[cfg().access[t]] || 'own' : 'pub'; };
+// Seule la partie « carte de joueur » de la fiche est visible des invités : ni taille, ni poids, ni statut de mineur.
+const PUB_FIELDS = ['athleteId','firstName','lastName','cat','club','team','number','catches','style','seasons','updatedAt'];
 const sent = {}, queue = new Map();
 let pumping = false;
 const mayWrite = bucket => bucket === 'own' ? baseRole === 'admin' : baseRole !== 'read';
@@ -251,19 +281,25 @@ function setSync(st0){
   const txt = {local:'Données sur cet appareil', ok:'Synchronisé', saving:'Enregistrement…', error:'Erreur d’enregistrement'}[st0] || '';
   document.querySelectorAll('[data-sync]').forEach(el => { el.textContent = txt; });
 }
+// Documents à écrire pour une collection. Un chemin à null efface ce document dans les autres niveaux
+// (cas d’un onglet dont le niveau d’accès vient de changer).
 function docsFor(k){
-  const v = mem[k], out = {};
-  if (k === K.events){ const by = {}; (v || []).forEach(e => { const m = String(e.matchId || 'none'); (by[m] = by[m] || []).push(e); }); Object.entries(by).forEach(([m, items]) => { out['pub/ev-' + m] = {items}; }); }
-  else if (k === K.sheets){ (v || []).forEach(sh => { out['pub/sheet-' + sh.id] = sh; }); }
+  const v = mem[k], out = {}, b = bucketOf(k);
+  if (k === K.events){ const by = {}; (v || []).forEach(e => { const m = String(e.matchId || 'none'); (by[m] = by[m] || []).push(e); }); Object.entries(by).forEach(([m, items]) => { out[b + '/ev-' + m] = {items}; }); }
+  else if (k === K.sheets){ (v || []).forEach(sh => { out[b + '/sheet-' + sh.id] = sh; }); }
   else if (k === K.infos){
     out['pub/profiles'] = {items:(v || []).map(i => Object.fromEntries(PUB_FIELDS.filter(f => f in i).map(f => [f, i[f]])))};
-    out['sens/infos'] = {items:(v || []).map(i => Object.fromEntries(Object.entries(i).filter(([f]) => f === 'athleteId' || !PUB_FIELDS.includes(f))))};
+    const priv = b === 'own' ? 'own' : 'sens';
+    out[priv + '/infos'] = {items:(v || []).map(i => Object.fromEntries(Object.entries(i).filter(([f]) => f === 'athleteId' || !PUB_FIELDS.includes(f))))};
+    out[(priv === 'own' ? 'sens' : 'own') + '/infos'] = null;
   }
-  else if (k === K.folders){ Object.entries(LEVEL_BUCKET).forEach(([lv, b]) => { out[b + '/folders'] = {items:(v || []).filter(f => (f.minRole || 'read') === lv)}; }); }
-  else if (k === K.docs){ const lvl = id => ((mem[K.folders] || []).find(f => same(f.id, id)) || {}).minRole || 'read'; Object.entries(LEVEL_BUCKET).forEach(([lv, b]) => { out[b + '/docs'] = {items:(v || []).filter(d => lvl(d.folderId) === lv)}; }); }
-  else if (BUCKET[k]) out[BUCKET[k] + '/' + k.replace('goalietrack.', '')] = {v: v ?? null};
+  else if (k === K.folders){ Object.entries(LEVEL_BUCKET).forEach(([lv, bk]) => { out[bk + '/folders'] = {items:(v || []).filter(f => (f.minRole || 'read') === lv)}; }); }
+  else if (k === K.docs){ const lvl = id => ((mem[K.folders] || []).find(f => same(f.id, id)) || {}).minRole || 'read'; Object.entries(LEVEL_BUCKET).forEach(([lv, bk]) => { out[bk + '/docs'] = {items:(v || []).filter(d => lvl(d.folderId) === lv)}; }); }
+  else if (SYNCED.includes(k)){ const name = k.replace('goalietrack.', ''); BUCKETS.forEach(bk => { out[bk + '/' + name] = bk === b ? {v: v ?? null} : null; }); }
   return out;
 }
+// Après un changement de niveau d’accès : réécrit chaque collection dans son nouveau niveau et l’efface des autres.
+function repersistAll(){ if (!ONLINE) return; Object.values(K).forEach(k => { if (!LOCAL_ONLY.includes(k) && k in mem) persist(k); }); }
 function put(path, body){
   if (!mayWrite(path.split('/')[0])) return;
   const j = body == null ? null : JSON.stringify(body);
@@ -285,8 +321,8 @@ async function pump(){
 function persist(k){
   const docs = docsFor(k);
   Object.entries(docs).forEach(([path, body]) => put(path, body));
-  const prefix = k === K.events ? 'pub/ev-' : k === K.sheets ? 'pub/sheet-' : null;
-  if (prefix) Object.keys(sent).forEach(path => { if (path.startsWith(prefix) && !(path in docs)) put(path, null); });
+  const prefix = k === K.events ? '/ev-' : k === K.sheets ? '/sheet-' : null;
+  if (prefix) Object.keys(sent).forEach(path => { if (BUCKETS.some(bk => path.startsWith(bk + prefix)) && !(path in docs)) put(path, null); });
 }
 const withTimeout = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 async function initOnline(){
@@ -317,7 +353,9 @@ async function initOnline(){
     else if (data.v != null) mem['goalietrack.' + id] = data.v;
   });
   ingest('pub', pub); ingest('sens', sens); ingest('own', own);
-  mem[K.events] = evs; mem[K.sheets] = sheets; mem[K.folders] = folders; mem[K.docs] = docs;
+  // Un même élément peut exister brièvement dans deux niveaux (changement d’accès en cours) : une seule copie.
+  const uniqById = arr => [...new Map(arr.map(x => [String(x.id), x])).values()];
+  mem[K.events] = uniqById(evs); mem[K.sheets] = uniqById(sheets); mem[K.folders] = folders; mem[K.docs] = docs;
   const ids = [...new Set([...profPub, ...profPriv].map(i => String(i.athleteId)))];
   mem[K.infos] = ids.map(id => ({...(profPub.find(i => same(i.athleteId, id)) || {}), ...(profPriv.find(i => same(i.athleteId, id)) || {})}));
   if (baseRole === 'admin' && !(mem[K.athletes] || []).length && Array.isArray(local[K.athletes]) && local[K.athletes].length) U.migrate = local;
@@ -337,20 +375,64 @@ function role(){
 }
 const can = min => RANK[role()] >= RANK[min || 'read'];
 
+/* Codes stables : les données enregistrent un code (glove, planned…), jamais le libellé affiché.
+   Renommer un libellé dans Réglages ne coupe donc pas l’historique, et une traduction EN n’aura qu’à changer les libellés. */
+const SCHEMA = 2;
+const L = (...pairs) => pairs.map(([id, label]) => ({id, label}));
+const LISTS = ['saveTypes', 'shotTypes', 'exits', 'skills', 'contactCats'];
 const DEF = {
-  saveTypes:['Mitaine (Glove)','Plaque (Blocker)','Papillon (Butterfly)','Demi-papillon','Stick','Pad / Jambe','Corps / Chest','VH / RVH','Désespéré / Scramble','Freeze'],
-  shotTypes:['Direct / Clean','Masqué / Screened','Breakaway','One-timer','Déviation / Tip','Rebound','Rush / Transition','Off the draw'],
-  exits:['Derrière le but','Devant le filet','Passe gauche','Passe droite','Passe centre','Freeze','Clear','Dump'],
-  skills:['Patinage','Positionnement','Contrôle des rebonds','Lecture du jeu','Jeu de bâton','Mental'],
-  contactCats:['Entraîneur des gardiens','Entraîneur','Préparateur physique','Clinique / santé','Club','Équipement','Autre'],
-  access:{vue:'read', infos:'edit', matchs:'read', entrainements:'read', clips:'read', objectifs:'read', medical:'admin', documents:'read', notes:'read', analyse:'read', rapports:'read', contacts:'edit'}
+  saveTypes:L(['glove','Mitaine (Glove)'],['blocker','Plaque (Blocker)'],['butterfly','Papillon (Butterfly)'],['half_butterfly','Demi-papillon'],['stick','Stick'],['pad','Pad / Jambe'],['body','Corps / Chest'],['vh_rvh','VH / RVH'],['scramble','Désespéré / Scramble'],['freeze','Freeze']),
+  shotTypes:L(['clean','Direct / Clean'],['screened','Masqué / Screened'],['breakaway','Breakaway'],['one_timer','One-timer'],['tip','Déviation / Tip'],['rebound','Rebound'],['rush','Rush / Transition'],['off_draw','Off the draw']),
+  exits:L(['behind','Derrière le but'],['front','Devant le filet'],['pass_left','Passe gauche'],['pass_right','Passe droite'],['pass_center','Passe centre'],['freeze','Freeze'],['clear','Clear'],['dump','Dump']),
+  skills:L(['skating','Patinage'],['positioning','Positionnement'],['rebounds','Contrôle des rebonds'],['reading','Lecture du jeu'],['stick','Jeu de bâton'],['mental','Mental']),
+  contactCats:L(['goalie_coach','Entraîneur des gardiens'],['coach','Entraîneur'],['strength','Préparateur physique'],['clinic','Clinique / santé'],['club','Club'],['gear','Équipement'],['other','Autre']),
+  // Notes et évaluations : réservées à Édition et Admin par défaut (données de mineurs).
+  access:{vue:'read', infos:'edit', matchs:'read', entrainements:'read', clips:'read', objectifs:'edit', medical:'admin', documents:'read', notes:'edit', analyse:'read', rapports:'read', contacts:'edit'}
 };
+// Niveau minimum imposé : le médical reste à l’admin, la fiche et les contacts jamais aux invités.
+const ACCESS_FLOOR = {medical:'admin', infos:'edit', contacts:'edit'};
+// Listes fixes (non modifiables dans Réglages), même principe code → libellé.
+const ENUM = {
+  trainStatus:[['planned','planifié'],['done','fait'],['cancelled','annulé']],
+  goalStatus:[['active','en cours'],['reached','atteint'],['dropped','abandonné']],
+  medStatus:[['fit','Apte'],['restricted','Apte avec restrictions'],['unavailable','Indisponible']],
+  medKind:[['injury','Blessure'],['test','Test physique'],['checkup','Contrôle'],['other','Autre']],
+  noteTag:[['match','Match'],['training','Entraînement'],['mental','Mental'],['gear','Équipement'],['other','Autre']],
+  clipTag:[['goal','But'],['key_save','Arrêt clé'],['review','À revoir'],['positive','Positif']],
+  comp:[['league','Championnat'],['cup','Coupe'],['friendly','Amical'],['tournament','Tournoi']],
+  otype:[['strength','Force'],['mobility','Mobilité / souplesse'],['reflexes','Réflexes / coordination'],['explosive','Explosivité'],['cardio','Cardio'],['vision','Vision / suivi du palet'],['recovery','Récupération']]
+};
+const enumLbl = (name, v) => { const x = ENUM[name].find(([id]) => id === v); return x ? x[1] : String(v ?? ''); };
+// Code d’une ancienne valeur (libellé français) ; une valeur inconnue est gardée telle quelle.
+const enumId = (name, v) => { if (v == null || v === '') return v; const s = String(v), lo = s.toLowerCase(); const x = ENUM[name].find(([id, l]) => id === s || l.toLowerCase() === lo); return x ? x[0] : s; };
+const norm = s => String(s ?? '').trim().toLowerCase();
+// Normalise une liste de Réglages : accepte l’ancien format (tableau de libellés) et le nouveau ({id, label, off}).
+function normList(k, raw){
+  if (!Array.isArray(raw) || !raw.length) return DEF[k].map(x => ({...x}));
+  return raw.map(x => {
+    if (x && typeof x === 'object' && x.id != null) return {id:String(x.id), label:String(x.label ?? x.id), ...(x.off ? {off:true} : {})};
+    const s = String(x), d = DEF[k].find(y => norm(y.label) === norm(s));
+    return {id: d ? d.id : s, label:s};
+  });
+}
 function cfg(){
   const c = rd(K.config, {}) || {};
   const out = {...DEF, ...c};
   out.access = {...DEF.access, ...(c.access || {})};
-  ['saveTypes','shotTypes','exits','skills','contactCats'].forEach(k => { if (!Array.isArray(out[k]) || !out[k].length) out[k] = DEF[k]; });
+  Object.entries(ACCESS_FLOOR).forEach(([t, min]) => { if (!(RANK[out.access[t]] >= RANK[min])) out.access[t] = min; });
+  LISTS.forEach(k => { out[k] = normList(k, c[k]); });
   return out;
+}
+// Libellé d’un code de liste ; les éléments retirés (off) gardent leur libellé pour l’historique.
+function lbl(k, v, c){ if (v == null || v === '') return ''; const x = (c || cfg())[k].find(y => y.id === String(v)); return x ? x.label : String(v); }
+const actList = (k, c) => (c || cfg())[k].filter(x => !x.off);
+// Code d’une ancienne valeur de liste (libellé) : cherche dans la liste actuelle, puis dans les listes d’origine.
+function listId(k, v, c){
+  if (v == null || v === '') return v;
+  const s = String(v), l = (c || cfg())[k];
+  if (l.some(x => x.id === s)) return s;
+  const x = l.find(y => norm(y.label) === norm(s)) || DEF[k].find(y => norm(y.label) === norm(s));
+  return x ? x.id : s;
 }
 
 /* ================= Outils ================= */
@@ -387,17 +469,22 @@ async function saveFile(filename, data, mime){
 
 /* ================= Géométrie des schémas ================= */
 // Zone défensive : viewBox 0 0 200 180, filet en haut (x 93–107, ligne de but y 26), ligne bleue y 174.
+// Renvoie un code de zone ; le libellé vient de ZONES.
+const ZONES = {behind:'Derrière le but', point:'Ligne bleue / Point', slot_low:'Slot bas / Home plate', slot_high:'Slot haut',
+  tight_l:'Angle serré gauche', tight_r:'Angle serré droite', circle_l:'Circles / Hash marks gauche', circle_r:'Circles / Hash marks droite', board_l:'Bande gauche', board_r:'Bande droite'};
+const zoneLbl = z => ZONES[z] || String(z ?? '');
+const zoneId = z => { if (!z || ZONES[z]) return z; const x = Object.entries(ZONES).find(([, l]) => norm(l) === norm(z)); return x ? x[0] : z; };
 function zoneOf(x, y){
-  const dx = x - 100, ax = Math.abs(dx), side = dx < 0 ? 'gauche' : 'droite';
-  if (y < 26) return 'Derrière le but';
-  if (y > 150) return 'Ligne bleue / Point';
-  if (ax <= 24 && y <= 95) return 'Slot bas / Home plate';
-  if (ax <= 34 && y > 95) return 'Slot haut';
-  if (ax <= 70 && y <= 52) return 'Angle serré ' + side;
+  const dx = x - 100, ax = Math.abs(dx), side = dx < 0 ? '_l' : '_r';
+  if (y < 26) return 'behind';
+  if (y > 150) return 'point';
+  if (ax <= 24 && y <= 95) return 'slot_low';
+  if (ax <= 34 && y > 95) return 'slot_high';
+  if (ax <= 70 && y <= 52) return 'tight' + side;
   const cx = dx < 0 ? 48 : 152;
-  if (Math.hypot(x - cx, y - 73) <= 37) return 'Circles / Hash marks ' + side;
-  if (ax > 70) return 'Bande ' + side;
-  return 'Slot haut';
+  if (Math.hypot(x - cx, y - 73) <= 37) return 'circle' + side;
+  if (ax > 70) return 'board' + side;
+  return 'slot_high';
 }
 // Filet vu de face : viewBox 0 0 180 120, cadre x 30–150, y 20–100.
 function cellOf(e){ return { r: Math.min(2, Math.floor((e.ny ?? .5) * 3)), c: Math.min(2, Math.floor((e.nx ?? .5) * 3)) }; }
@@ -448,22 +535,24 @@ const legend = `<div class="legend"><span><i style="background:var(--blue)"></i>
 
 /* ================= Statistiques ================= */
 function st(evs){ const n = evs.length, sv = evs.filter(e => e.result === 'save').length; return {n, sv, g:n - sv, pct: n ? sv / n * 100 : null}; }
-function groupBy(evs, fn){
+// Regroupe par code (key) ; label est le texte affiché.
+function groupBy(evs, fn, lab){
   const m = new Map();
-  evs.forEach(e => { const k = fn(e); if (!k) return; const o = m.get(k) || {key:k, n:0, sv:0}; o.n++; if (e.result === 'save') o.sv++; m.set(k, o); });
+  evs.forEach(e => { const k = fn(e); if (!k) return; const o = m.get(k) || {key:k, label: lab ? lab(k) : k, n:0, sv:0}; o.n++; if (e.result === 'save') o.sv++; m.set(k, o); });
   return [...m.values()].map(o => ({...o, pct:o.sv / o.n * 100})).sort((a, b) => b.n - a.n);
 }
+const AXES = catches => { const c = cfg(); return [['Zone', e => e.zone, zoneLbl], ['Tir', e => e.shotType, v => lbl('shotTypes', v, c)], ['Filet', e => e.nx != null ? netLabel(e, catches) : '', null]]; };
 function weakPoints(evs, min, catches){
   const out = [];
-  [['Zone', e => e.zone], ['Tir', e => e.shotType], ['Filet', e => e.nx != null ? netLabel(e, catches) : '']].forEach(([cat, fn]) => {
-    groupBy(evs, fn).forEach(g => { if (g.n >= min && g.pct < 88) out.push({...g, cat}); });
+  AXES(catches).forEach(([cat, fn, lab]) => {
+    groupBy(evs, fn, lab).forEach(g => { if (g.n >= min && g.pct < 88) out.push({...g, cat}); });
   });
   return out.sort((a, b) => a.pct - b.pct);
 }
 function strengths(evs, min, catches){
   const out = [];
-  [['Zone', e => e.zone], ['Tir', e => e.shotType], ['Filet', e => e.nx != null ? netLabel(e, catches) : '']].forEach(([cat, fn]) => {
-    groupBy(evs, fn).forEach(g => { if (g.n >= min && g.pct >= 92) out.push({...g, cat}); });
+  AXES(catches).forEach(([cat, fn, lab]) => {
+    groupBy(evs, fn, lab).forEach(g => { if (g.n >= min && g.pct >= 92) out.push({...g, cat}); });
   });
   return out.sort((a, b) => b.pct - a.pct);
 }
@@ -516,18 +605,18 @@ function renderNav(r){
   const cur = t => r.tab === t ? ' aria-current="page"' : '';
   const visible = TABS.filter(([t]) => can(cfg().access[t]));
   const who = a
-    ? `<a class="who" href="#selection"><span class="jersey" style="width:40px;height:40px;flex-basis:40px;font-size:1.3rem;background:#0B1B33">${esc(inf.number || '–')}</span><span style="line-height:1.2"><b>${esc(a.name)}</b><br><small style="color:#B8C6DA">${esc(a.cat || '')}</small></span></a>`
+    ? `<a class="who" href="#selection"><b>${esc(a.name)}</b><small>${esc([inf.number ? 'N° ' + inf.number : '', a.cat].filter(Boolean).join(', '))}</small></a>`
     : `<a class="who" href="#selection">Choisir un gardien</a>`;
   document.getElementById('side').innerHTML =
     `<div class="brand">Goalie<b>Track</b></div>${who}` +
     (a ? visible.map(([t, l]) => `<a href="#${t}"${cur(t)}>${l}</a>`).join('') : '') +
     `<hr>` + GLOBAL.map(([t, l]) => `<a href="#${t}"${cur(t)}>${l}</a>`).join('') +
-    `<div style="margin-top:auto;padding:12px;color:#93A3B8;font-size:.8rem">Rôle : ${ROLE_LABEL[role()]}<br><span data-sync></span></div>`;
+    `<div style="margin-top:auto;padding:12px 10px 0;color:var(--muted);font-size:.8rem">Rôle :${ROLE_LABEL[role()]}<br><span data-sync></span></div>`;
   const chips = [...(a ? visible : []), ...GLOBAL].map(([t]) => `<a href="#${t}"${cur(t)}>${SHORT[t]}</a>`).join('');
   document.getElementById('mtop').innerHTML =
     `<div class="mbar"><div class="brand">Goalie<b>Track</b></div>` +
-    (a ? `<a class="whochip" href="#selection"><b class="n">${esc(inf.number || '–')}</b><span><b style="font-size:.9rem">${esc(a.name)}</b><small>${esc(a.cat || '')}</small></span></a>`
-       : `<a class="whochip" href="#selection" style="padding:5px 14px">Choisir un gardien</a>`) +
+    (a ? `<a class="whochip" href="#selection"><b style="font-size:.92rem">${esc(a.name)}</b><small>${esc([inf.number ? 'N° ' + inf.number : '', a.cat].filter(Boolean).join(', '))}</small></a>`
+       : `<a class="whochip" href="#selection">Choisir un gardien</a>`) +
     `</div><nav class="mnav" aria-label="Onglets">${chips}</nav>`;
   const curEl = document.querySelector('.mnav [aria-current]');
   if (curEl && curEl.scrollIntoView) curEl.scrollIntoView({inline:'center', block:'nearest'});
@@ -573,7 +662,7 @@ function openForm({title, fields, values = {}, onSave, onDelete, saveLabel = 'En
 }
 
 /* ================= État d'interface ================= */
-const U = {vOpen:null, vRate:1, vDrawOn:false, vStrokes:[], vTime:0, mxMatches:[], lib:null, trainKind:'glace', clipTag:'', contactCat:'', selCat:'', anScope:'season', repSubject:'season', repVersion:'coach', infoDraft:null, fSeason:'', fSide:'', fCat:'', mx:{result:'', saveType:'', shotType:'', zone:''}, pen:'k', previewRole:null, migrate:null};
+const U = {vOpen:null, vRate:1, vDrawOn:false, vStrokes:[], vTime:0, mxMatches:[], lib:null, trainKind:'glace', clipTag:'', contactCat:'', selCat:'', anScope:'season', repSubject:'season', repVersion:'coach', infoDraft:null, fSeason:'', fSide:'', fCat:'', mx:{result:'', saveType:'', shotType:'', zone:''}, pen:'k', previewRole:null, migrate:null, cfgDraft:null};
 let draft = null;
 function newDraft(keepPeriod){ draft = {result:'save', saveType:'', shotType:'', exit:'', period: keepPeriod || '1', vStart:'', vEnd:''}; }
 newDraft();
@@ -585,9 +674,9 @@ function plate(a, extraKpis){
   const inf = infoOf(a.id), age = ageOf(inf.birthDate);
   const cur = (inf.seasons || []).find(x => x.season === seasonOf(todayISO())) || {};
   const minor = age != null ? (age >= 0 && age < 18) : inf.minor === true;
-  const sub = [a.cat, cur.club || inf.club || inf.team, cur.selection || '', age != null && age >= 0 ? age + ' ans' : ''].filter(Boolean).map(esc).join(' / ');
-  return `<section class="plate" aria-label="Gardien actif"><div class="num">${esc(inf.number || '–')}</div>
-    <div style="flex:1 1 200px"><div class="nm">${esc(a.name)}</div><div class="sub">${sub}</div>${minor ? '<span class="badge">Mineur</span>' : ''}</div>
+  const club = cur.club || inf.club || inf.team;
+  const sub = [inf.number ? 'N° ' + inf.number : '', [a.cat, club].filter(Boolean).join(' au '), cur.selection ? (/^s[ée]lection/i.test(cur.selection) ? cur.selection.charAt(0).toLowerCase() + cur.selection.slice(1) : 'sélection ' + cur.selection) : '', age != null && age >= 0 ? age + ' ans' : ''].filter(Boolean).map(esc).join(', ');
+  return `<section class="plate" aria-label="Gardien actif"><div><div class="nm">${esc(a.name)}${minor ? '<span class="badge">Mineur</span>' : ''}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>
     ${extraKpis || ''}</section>`;
 }
 
@@ -607,7 +696,7 @@ V.selection = () => {
       return `<div class="item${same(a.id, act) ? ' active' : ''}" data-search="${esc((a.name + ' ' + (a.cat || '')).toLowerCase())}">
         <span class="jersey">${esc(inf.number || '–')}</span>
         <button class="grow" style="all:unset;flex:1;min-width:0;display:flex;flex-direction:column;cursor:pointer" data-act="set-active" data-id="${esc(a.id)}"><b style="font-size:1.05rem">${esc(a.name)}</b><span class="muted small">${esc(a.cat || 'Sans catégorie')}${same(a.id, act) ? ' / gardien actif' : ''}</span></button>
-        <span style="text-align:right;line-height:1.2"><b style="font:700 1.25rem var(--fc)" class="${s.pct != null && s.pct < 88 && s.n >= 8 ? 'low' : ''}">${fmtPct(s.pct)}</b><br><span class="muted small">${nm} match${nm > 1 ? 's' : ''}</span></span>
+        <span style="text-align:right;line-height:1.2"><b style="font:600 1.15rem var(--f)" class="${s.pct != null && s.pct < 88 && s.n >= 8 ? 'low' : ''}">${fmtPct(s.pct)}</b><br><span class="muted small">${nm} match${nm > 1 ? 's' : ''}</span></span>
         ${ed ? `<button class="btn btn-sm" data-act="athlete-edit" data-id="${esc(a.id)}" aria-label="Modifier ${esc(a.name)}">Modifier</button>` : ''}
       </div>`; }).join('') || `<div class="empty"><h2>Aucun gardien pour l’instant</h2><p>${ed ? 'Ajoute ton premier gardien, ou charge des données d’exemple dans Réglages pour voir le rendu.' : 'Aucun gardien n’a été partagé avec toi.'}</p>${ed ? '<div class="btns" style="justify-content:center"><button class="btn btn-primary" data-act="athlete-add">Ajouter un gardien</button><button class="btn" data-act="cfg-demo">Charger un exemple</button></div>' : ''}</div>`}</div>
     ${all.length ? '<p class="muted small">Touche un nom pour en faire le gardien actif.</p>' : ''}
@@ -619,22 +708,34 @@ V.vue = () => {
   const played = ms.filter(m => evs.some(e => same(e.matchId, m.id)));
   const gaa = played.length ? s.g / played.length : null;
   const wins = ms.filter(m => /^V/.test(m.res || '')).length, losses = ms.filter(m => /^D/.test(m.res || '')).length;
-  const kp = `<div class="kpis"><div class="kpi"><b>${fmtPct(s.pct)}</b><span>arrêts</span></div><div class="kpi"><b>${fmtNum(gaa)}</b><span>buts encaissés / match</span></div><div class="kpi"><b>${s.n}</b><span>tirs reçus</span></div><div class="kpi"><b>${wins}–${losses}</b><span>victoires–défaites</span></div></div>`;
+  const kp = `<div class="kpis"><div class="kpi"><b>${fmtPct(s.pct)}</b><span>Arrêts</span></div><div class="kpi"><b>${fmtNum(gaa)}</b><span>Buts encaissés par match</span></div><div class="kpi"><b>${s.n}</b><span>Tirs reçus</span></div><div class="kpi"><b>${wins} V, ${losses} D</b><span>Bilan</span></div></div>`;
   const wp = weakPoints(evs, 8, inf.catches).slice(0, 4);
-  const up = mine(K.trainings).filter(t => t.status === 'planifié' && String(t.date) >= todayISO()).sort((x, y) => String(x.date).localeCompare(y.date)).slice(0, 3);
-  const gl = mine(K.goals).filter(g => (g.status || 'en cours') === 'en cours').slice(0, 3);
+  const up = mine(K.trainings).filter(t => (t.status || 'planned') === 'planned' && String(t.date) >= todayISO()).sort((x, y) => String(x.date).localeCompare(y.date)).slice(0, 3);
+  const gl = mine(K.goals).filter(g => (g.status || 'active') === 'active').slice(0, 3);
+  const evM = evs.filter(e => e.nx != null);
   return `<div class="head"><h1>Vue d’ensemble</h1><div class="btns">${can('edit') ? '<button class="btn btn-primary" data-act="match-add">Nouveau match</button>' : ''}<a class="btn" href="#analyse">Analyse</a></div></div>
   <div class="stack">${plate(a, kp)}${filterBar()}
   <div class="row">
-    <section class="card" style="flex:2 1 420px"><div class="head" style="margin:0 0 8px"><h2>Derniers matchs</h2><a href="#matchs" class="small">Tous les matchs</a></div>
-      ${ms.length ? `<div class="list">${ms.slice(0, 4).map(matchRow).join('')}</div>` : '<p class="muted">Aucun match enregistré.</p>'}</section>
-    <div class="stack" style="flex:1 1 280px">
-      <section class="card"><h2>Points à travailler</h2>${wp.length ? wp.map(w => `<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0"><span>${esc(w.key)} <span class="muted small">(${w.n} tirs)</span></span><b class="low">${fmtPct(w.pct)}</b></div>`).join('') : `<p class="muted small">Rien sous 88 % pour l’instant (au moins 8 tirs par catégorie).</p>`}</section>
-      <section class="card"><h2>À venir</h2>${up.length ? up.map(t => `<div style="padding:4px 0"><b>${fmtDate(t.date, {weekday:'short', day:'2-digit', month:'2-digit'})}${t.time ? ', ' + esc(t.time) : ''}</b> <span class="muted">${esc(t.theme)}</span></div>`).join('') : '<p class="muted small">Aucun entraînement planifié.</p>'}
-        ${gl.map(g => `<div style="padding:4px 0"><b>Objectif</b> <span class="muted">${esc(g.title)}</span></div>`).join('')}</section>
-    </div>
+    <section class="card" style="flex:1.35 1 380px"><div class="head" style="margin:0 0 10px"><h2>Où les tirs entrent</h2><a href="#analyse" class="small">Ouvrir l’analyse</a></div>
+      ${evM.length ? heatGrid(evM, 8, inf.catches) + heatKey(8) : '<p class="muted small" style="margin:0">Saisis des tirs sur le filet pour voir les zones.</p>'}</section>
+    <section class="card" style="flex:1 1 300px"><h2>Points à travailler</h2>${wp.length ? `<div class="weak">${wp.map(w => `<div><div class="wr"><span>${esc(w.label)} <span class="muted small">${w.sv} sur ${w.n}</span></span><b class="low">${fmtPct(w.pct)}</b></div><div class="meter" aria-hidden="true"><i style="width:${Math.max(2, Math.min(100, (w.pct - 60) / 40 * 100)).toFixed(0)}%"></i></div></div>`).join('')}</div><p class="muted small" style="margin:8px 0 0">Le trait vertical marque l’objectif de 88 %. Seules les catégories avec au moins 8 tirs comptent.</p>` : `<p class="muted small">Rien sous 88 % pour l’instant (au moins 8 tirs par catégorie).</p>`}</section>
+  </div>
+  <div class="row">
+    <section class="card" style="flex:1.35 1 380px;padding-bottom:6px"><div class="head" style="margin:0 0 4px"><h2>Derniers matchs</h2><a href="#matchs" class="small">Tous les matchs</a></div>
+      ${ms.length ? matchTable(ms.slice(0, 5)) : '<p class="muted">Aucun match enregistré.</p>'}</section>
+    <section class="card" style="flex:1 1 300px"><h2>À venir</h2>${up.length || gl.length ? `<div class="weak">${up.map(t => `<div style="display:grid;grid-template-columns:96px 1fr;gap:10px"><b>${fmtDate(t.date, {weekday:'short', day:'2-digit', month:'2-digit'})}${t.time ? `<br><span class="muted small" style="font-weight:400">${esc(t.time)}</span>` : ''}</b><span>${esc(t.theme || 'Entraînement')}<br><span class="muted small">${t.kind === 'hors' ? 'Hors glace' : 'Sur glace'}${t.place ? ', ' + esc(t.place) : ''}</span></span></div>`).join('')}
+        ${gl.map(g => `<div style="display:grid;grid-template-columns:96px 1fr;gap:10px"><b>${g.due ? fmtDate(g.due, {day:'2-digit', month:'2-digit', year:'numeric'}) : 'Objectif'}</b><span>${esc(g.title)}<br><span class="muted small">Objectif en cours</span></span></div>`).join('')}</div>` : '<p class="muted small">Aucun entraînement planifié.</p>'}</section>
   </div></div>`;
 };
+function heatKey(min){
+  return `<div class="heatkey"><span><i style="background:var(--tint2)"></i>94 % et plus</span><span><i style="background:var(--tint)"></i>88 à 94 %</span><span><i style="background:var(--red)"></i>Sous 88 %</span><span>Vide : moins de ${min} tirs</span></div>`;
+}
+function matchTable(rows){
+  return `<div class="tblwrap"><table class="tbl mt" style="min-width:0"><thead><tr><th scope="col">Date</th><th scope="col">Adversaire</th><th scope="col">Score</th><th scope="col" class="n">Tirs</th><th scope="col" class="n">Arrêts</th></tr></thead><tbody>${rows.map(m => {
+    const s = st(allEv().filter(e => same(e.matchId, m.id))), low = s.pct != null && s.pct < 88 && s.n >= 3, r = String(m.res || '');
+    const rc = /^V/.test(r) ? 'color:var(--tint-ink)' : /^D/.test(r) ? 'color:var(--red-ink)' : 'color:var(--muted)';
+    return `<tr data-href="#match-${esc(m.id)}"><td>${fmtDate(m.date, {day:'2-digit', month:'2-digit'})}</td><td><a href="#match-${esc(m.id)}" style="color:inherit;text-decoration:none">${esc(m.opp || 'Adversaire ?')}</a>${mSide(m) === 'selection' ? ' <span class="muted small">sélection</span>' : ''}</td><td><b style="${rc}">${esc(r.slice(0, 1))}</b> ${esc(m.score || '')}</td><td class="n">${s.n || '–'}</td><td class="n${low ? ' low' : ''}">${fmtPct(s.pct)}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
 
 function matchRow(m){
   const s = st(allEv().filter(e => same(e.matchId, m.id)));
@@ -643,7 +744,7 @@ function matchRow(m){
   return `<a class="item" href="#match-${esc(m.id)}"><span class="date"><b>${isNaN(d) ? '–' : String(d.getDate()).padStart(2, '0')}</b><span>${isNaN(d) ? '' : d.toLocaleDateString('fr-CH', {month:'short'})}</span></span>
     <span class="grow"><span style="display:flex;justify-content:space-between;gap:8px"><b>${esc(m.opp || 'Adversaire ?')}${mSide(m) === 'selection' ? ' <span class="tag blue">Sélection</span>' : ''}</b><span>${esc(m.score || '')} ${esc(m.res || '')}</span></span>
     <span class="bar" style="margin:6px 0"><i class="${low ? 'red' : ''}" style="width:${s.pct == null ? 0 : s.pct.toFixed(1)}%"></i></span>
-    <span style="display:flex;justify-content:space-between" class="small"><span class="muted">${s.n ? s.sv + ' arrêts / ' + s.n + ' tirs' : 'Aucun tir saisi'}${mCat(m) ? ' / ' + esc(mCat(m)) : ''}${m.comp ? ' / ' + esc(m.comp) : ''}</span><b class="${low ? 'low' : ''}">${fmtPct(s.pct)}</b></span></span></a>`;
+    <span style="display:flex;justify-content:space-between" class="small"><span class="muted">${s.n ? s.sv + ' arrêts sur ' + s.n + ' tirs' : 'Aucun tir saisi'}${mCat(m) ? ', ' + esc(mCat(m)) : ''}${m.comp ? ', ' + esc(enumLbl('comp', m.comp)).toLowerCase() : ''}</span><b class="${low ? 'low' : ''}" style="white-space:nowrap;padding-left:8px">${fmtPct(s.pct)}</b></span></span></a>`;
 }
 
 V.infos = () => {
@@ -698,7 +799,7 @@ V.matchs = (r) => {
 const matchFields = () => [
   {k:'date', label:'Date', type:'date', required:true, def:todayISO()},
   {k:'opp', label:'Adversaire', required:true, ph:'ex. HC Riviera'},
-  {k:'comp', label:'Compétition', type:'select', options:['Championnat', 'Coupe', 'Amical', 'Tournoi']},
+  {k:'comp', label:'Compétition', type:'select', options:ENUM.comp},
   {k:'score', label:'Score (nous–eux)', ph:'ex. 4–2'},
   {k:'res', label:'Résultat', type:'select', options:[['', '–'], ['V', 'Victoire'], ['VP', 'Victoire (prol./tirs au but)'], ['DP', 'Défaite (prol./tirs au but)'], ['D', 'Défaite']]},
   {k:'cat', label:'Catégorie jouée', ph:'ex. U18 AAA ou U20 Élite'},
@@ -723,23 +824,23 @@ function matchDetail(id){
     <tr><td><b>Total</b></td><td><b>${s.n}</b></td><td><b>${s.g}</b></td><td><b>${fmtPct(s.pct)}</b></td></tr></tbody></table></div>
     ${ed ? `<div class="btns" style="margin-top:12px"><button class="btn btn-primary" data-act="tally-save" data-id="${esc(m.id)}">Enregistrer les totaux</button><button class="btn" data-act="match-detail" data-id="${esc(m.id)}" data-v="1">Saisie détaillée sur les schémas</button></div>` : ''}
     <p class="muted small" style="margin:10px 0 0">Match sans vidéo : ces totaux suffisent. Ils comptent dans le % d’arrêts, les buts par match et les stats par tiers. Les analyses par zone et par type de tir demandent la saisie détaillée.</p></section>`;
-  const chipRow = (field, opts) => `<div class="chips">${opts.map(o => `<button type="button" class="chip${draft[field] === o ? ' on' : ''}" data-act="pick" data-f="${field}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  const chipRow = (field, opts) => `<div class="chips">${opts.map(o => `<button type="button" class="chip${draft[field] === o.id ? ' on' : ''}" data-act="pick" data-f="${field}" data-v="${esc(o.id)}">${esc(o.label)}</button>`).join('')}</div>`;
   const entry = ed ? `<section class="card stack" style="gap:12px" aria-label="Saisie d’un tir">
       <div class="head" style="margin:0"><h2>Tir n° ${evs.length + 1}</h2><div class="seg" style="min-width:220px">${['1', '2', '3', 'Prol.'].map(p => `<button type="button" class="${draft.period === p ? 'on' : ''}" data-act="period" data-v="${p}">${p === 'Prol.' ? p : p + 'e'}</button>`).join('')}</div></div>
       <p class="muted small" style="margin:0">Touche le point de départ du tir sur la zone, puis l’emplacement dans le filet.
-        ${draft.x != null ? `<b style="color:var(--text)">Origine : ${esc(draft.zone)}.</b>` : ''} ${draft.nx != null ? `<b style="color:var(--text)">Filet : ${esc(netLabel(draft, inf.catches).toLowerCase())}.</b>` : ''}</p>
+        ${draft.x != null ? `<b style="color:var(--text)">Origine : ${esc(zoneLbl(draft.zone))}.</b>` : ''} ${draft.nx != null ? `<b style="color:var(--text)">Filet : ${esc(netLabel(draft, inf.catches).toLowerCase())}.</b>` : ''}</p>
       <div class="seg"><button type="button" class="${draft.result === 'save' ? 'on' : ''}" data-act="result" data-v="save" style="${draft.result === 'save' ? 'background:var(--btn);color:#fff' : ''}">Arrêt</button><button type="button" class="${draft.result === 'goal' ? 'on' : ''}" data-act="result" data-v="goal" style="${draft.result === 'goal' ? 'background:var(--red);color:#fff' : ''}">But</button></div>
-      ${draft.result === 'save' ? `<div><div class="small muted" style="font-weight:600;margin-bottom:6px">Type d’arrêt</div>${chipRow('saveType', c.saveTypes)}</div>` : ''}
-      <div><div class="small muted" style="font-weight:600;margin-bottom:6px">Type de tir</div>${chipRow('shotType', c.shotTypes)}</div>
-      ${draft.result === 'save' ? `<div><div class="small muted" style="font-weight:600;margin-bottom:6px">Sortie</div>${chipRow('exit', c.exits)}</div>` : ''}
+      ${draft.result === 'save' ? `<div><div class="small muted" style="font-weight:600;margin-bottom:6px">Type d’arrêt</div>${chipRow('saveType', actList('saveTypes', c))}</div>` : ''}
+      <div><div class="small muted" style="font-weight:600;margin-bottom:6px">Type de tir</div>${chipRow('shotType', actList('shotTypes', c))}</div>
+      ${draft.result === 'save' ? `<div><div class="small muted" style="font-weight:600;margin-bottom:6px">Sortie</div>${chipRow('exit', actList('exits', c))}</div>` : ''}
       <div class="row" style="align-items:flex-end;gap:10px">
         <div class="fld" style="flex:1 1 110px"><label for="vStart">Vidéo début (mm:ss)</label><input class="in" id="vStart" data-d="vStart" inputmode="numeric" placeholder="48:12" value="${esc(draft.vStart)}"></div>
         <div class="fld" style="flex:1 1 110px"><label for="vEnd">Vidéo fin (mm:ss)</label><input class="in" id="vEnd" data-d="vEnd" inputmode="numeric" placeholder="48:21" value="${esc(draft.vEnd)}"></div>
         <div class="btns" style="flex:2 1 220px"><button type="button" class="btn btn-primary" data-act="shot-save" style="flex:1">Enregistrer le tir</button><button type="button" class="btn" data-act="draft-reset">Effacer</button></div>
       </div></section>` : '';
   return `<p style="margin:0 0 8px"><a href="#matchs" class="small" style="font-weight:600;text-decoration:none">‹ Matchs</a></p>
-  <div class="head"><div><h1>${esc(m.opp || 'Match')}${m.score ? ', ' + esc(m.score) : ''} ${esc(m.res || '')}</h1><div class="muted">${fmtDate(m.date, {weekday:'long', day:'2-digit', month:'long', year:'numeric'})}${m.comp ? ' / ' + esc(m.comp) : ''} / ${mSide(m) === 'selection' ? 'sélection' : 'club'}, saison ${esc(mSeason(m))}${mCat(m) ? ' / ' + esc(mCat(m)) : ''} / ${s.sv} arrêts sur ${s.n} tirs</div></div>
-    <div style="display:flex;gap:12px;align-items:center"><b style="font:700 2.2rem/1 var(--fc)" class="${s.pct != null && s.pct < 88 && s.n >= 3 ? 'low' : ''}">${fmtPct(s.pct)}</b>${ed ? `<button class="btn" data-act="match-edit" data-id="${esc(m.id)}">Modifier</button>` : ''}</div></div>
+  <div class="head"><div><h1>${esc(m.opp || 'Match')}${m.score ? ', ' + esc(m.score) : ''} ${esc(m.res || '')}</h1><div class="muted">${fmtDate(m.date, {weekday:'long', day:'2-digit', month:'long', year:'numeric'})}${m.comp ? ' / ' + esc(enumLbl('comp', m.comp)) : ''} / ${mSide(m) === 'selection' ? 'sélection' : 'club'}, saison ${esc(mSeason(m))}${mCat(m) ? ' / ' + esc(mCat(m)) : ''} / ${s.sv} arrêts sur ${s.n} tirs</div></div>
+    <div style="display:flex;gap:12px;align-items:center"><b style="font:600 1.8rem/1.1 var(--f)" class="${s.pct != null && s.pct < 88 && s.n >= 3 ? 'low' : ''}">${fmtPct(s.pct)}</b>${ed ? `<button class="btn" data-act="match-edit" data-id="${esc(m.id)}">Modifier</button>` : ''}</div></div>
   ${simple ? `<div class="stack">${tallyCard}</div>` : `<div class="stack">
     ${!evs.length && m.tally && Object.keys(m.tally).length ? `<div class="notice">Les totaux par tiers déjà saisis (${s.n} tirs, ${s.g} buts) restent utilisés tant qu’aucun tir détaillé n’est enregistré.${ed ? ` <button class="btn btn-sm" data-act="match-detail" data-id="${esc(m.id)}" data-v="" style="margin-left:8px">Revenir aux totaux</button>` : ''}</div>` : ''}
     <div class="figs">
@@ -749,7 +850,7 @@ function matchDetail(id){
     ${entry}
     <section class="card"><div class="head" style="margin:0 0 8px"><h2>Tirs du match</h2>${vid ? `<a class="btn btn-sm" href="${esc(vid)}" target="_blank" rel="noopener">Ouvrir la vidéo</a>` : ''}</div>
       ${evs.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>#</th><th>Pér.</th><th>Résultat</th><th>Origine</th><th>Filet</th><th>Tir</th><th>Arrêt / sortie</th><th>Vidéo</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>
-        ${evs.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.period || '')}</td><td>${e.result === 'goal' ? '<span class="tag red">But</span>' : '<span class="tag blue">Arrêt</span>'}</td><td>${esc(e.zone || '')}</td><td>${e.nx != null ? esc(netLabel(e, inf.catches)) : ''}</td><td>${esc(e.shotType || '')}</td><td>${esc([e.saveType, e.exit].filter(Boolean).join(' / '))}</td>
+        ${evs.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.period || '')}</td><td>${e.result === 'goal' ? '<span class="tag red">But</span>' : '<span class="tag blue">Arrêt</span>'}</td><td>${esc(zoneLbl(e.zone))}</td><td>${e.nx != null ? esc(netLabel(e, inf.catches)) : ''}</td><td>${esc(lbl('shotTypes', e.shotType, c))}</td><td>${esc([lbl('saveTypes', e.saveType, c), lbl('exits', e.exit, c)].filter(Boolean).join(' / '))}</td>
           <td>${e.vStart ? (vid ? `<a href="${esc(vid)}" target="_blank" rel="noopener" title="Ouvre la vidéo ; avance à ${esc(e.vStart)}">${esc(e.vStart)}${e.vEnd ? '–' + esc(e.vEnd) : ''}</a>` : esc(e.vStart) + (e.vEnd ? '–' + esc(e.vEnd) : '')) : ''}</td>
           ${ed ? `<td style="white-space:nowrap">${e.vStart ? `<button class="btn btn-sm" data-act="shot-clip" data-id="${esc(e.id)}">Clip</button> ` : ''}<button class="btn btn-sm btn-danger" data-act="shot-del" data-id="${esc(e.id)}" aria-label="Supprimer le tir ${i + 1}">Suppr.</button></td>` : ''}</tr>`).join('')}
       </tbody></table></div>` : '<p class="muted">Aucun tir saisi pour ce match.</p>'}
@@ -758,22 +859,21 @@ function matchDetail(id){
   </div>`}`;
 }
 
-const OFFICE_TYPES = ['Force', 'Mobilité / souplesse', 'Réflexes / coordination', 'Explosivité', 'Cardio', 'Vision / suivi du palet', 'Récupération'];
 V.entrainements = (r) => {
   if (r && r.fiche) return ficheView(r.fiche);
   const ed = can('edit'), all = mine(K.trainings), ice = U.trainKind === 'glace';
   const cnt = k => all.filter(t => (t.kind || 'glace') === k).length;
   const items = all.filter(t => (t.kind || 'glace') === U.trainKind).sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const vids = list(K.tvideos);
-  const tagc = {'planifié':'blue', 'fait':'ok', 'annulé':''};
+  const tagc = {planned:'blue', done:'ok', cancelled:''};
   return `<div class="head"><h1>Entraînements</h1>${ed ? `<button class="btn btn-primary" data-act="train-add">${ice ? 'Nouvelle séance sur glace' : 'Nouvelle séance hors glace'}</button>` : ''}</div>
   <div class="stack"><div class="seg" style="max-width:460px"><button class="${ice ? 'on' : ''}" data-act="train-kind" data-v="glace">Sur glace (${cnt('glace')})</button><button class="${!ice ? 'on' : ''}" data-act="train-kind" data-v="hors">Hors glace (${cnt('hors')})</button></div>
   <p class="muted small" style="margin:0">${ice ? 'Séances à la patinoire : fiche de 5 zones défensives à dessiner, vidéos filmées.' : 'Préparation physique et réflexes : programme d’exercices (séries, répétitions, charge), vidéos filmées.'}</p>
-  ${items.length ? `<div class="list">${items.map(t => { const nv = vids.filter(v => same(v.trainingId, t.id)).length; return `<div class="item k${ice ? 'glace' : 'hors'}" style="cursor:default"><span class="grow"><span style="display:flex;justify-content:space-between;gap:8px"><b>${fmtDate(t.date, {weekday:'short', day:'2-digit', month:'2-digit', year:'numeric'})}${t.time ? ', ' + esc(t.time) : ''}</b><span class="tag ${tagc[t.status] ?? ''}">${esc(t.status || 'planifié')}</span></span><span>${esc(t.theme || '')}</span><span class="muted small">${esc([!ice ? t.otype : '', t.place, t.duration ? t.duration + ' min' : '', ice ? t.coach : (t.intensity ? 'intensité ' + t.intensity + '/5' : ''), nv ? nv + ' vidéo' + (nv > 1 ? 's' : '') : ''].filter(Boolean).join(' / '))}</span></span>
+  ${items.length ? `<div class="list">${items.map(t => { const nv = vids.filter(v => same(v.trainingId, t.id)).length; return `<div class="item k${ice ? 'glace' : 'hors'}" style="cursor:default"><span class="grow"><span style="display:flex;justify-content:space-between;gap:8px"><b>${fmtDate(t.date, {weekday:'short', day:'2-digit', month:'2-digit', year:'numeric'})}${t.time ? ', ' + esc(t.time) : ''}</b><span class="tag ${tagc[t.status || 'planned'] ?? ''}">${esc(enumLbl('trainStatus', t.status || 'planned'))}</span></span><span>${esc(t.theme || '')}</span><span class="muted small">${esc([!ice ? enumLbl('otype', t.otype) : '', t.place, t.duration ? t.duration + ' min' : '', ice ? t.coach : (t.intensity ? 'intensité ' + t.intensity + '/5' : ''), nv ? nv + ' vidéo' + (nv > 1 ? 's' : '') : ''].filter(Boolean).join(' / '))}</span></span>
       <a class="btn btn-sm" href="#fiche-${esc(t.id)}">Ouvrir</a>${ed ? `<button class="btn btn-sm" data-act="train-edit" data-id="${esc(t.id)}">Modifier</button>` : ''}</div>`; }).join('')}</div>`
     : `<div class="empty"><h2>Aucune séance ${ice ? 'sur glace' : 'hors glace'}</h2></div>`}</div>`;
 };
-const PEN = {k:['Noir', 'var(--text)', '#0B1B33'], b:['Bleu', 'var(--blue)', '#1E8FF0'], r:['Rouge', 'var(--red)', '#D7263D']};
+const PEN = {k:['Noir', 'var(--text)', '#18212C'], b:['Bleu', 'var(--blue)', '#1D5FA6'], r:['Rouge', 'var(--red)', '#C3262D']};
 const strokeD = pts => pts.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' ');
 const strokeSVG = (st0, lit) => `<path d="${strokeD(st0.pts)}" style="fill:none;stroke:${(PEN[st0.c] || PEN.k)[lit ? 2 : 1]};stroke-width:${st0.w || 1.8};stroke-linecap:round;stroke-linejoin:round"></path>`;
 function sheetOf(tid){
@@ -792,7 +892,7 @@ function ficheView(tid){
         ${ed ? `<button class="btn btn-sm noprint" data-act="zone-undo" data-id="${esc(tid)}" data-i="${i}" aria-label="Annuler le dernier trait de la zone ${i + 1}">Annuler</button><button class="btn btn-sm btn-danger noprint" data-act="zone-clear" data-id="${esc(tid)}" data-i="${i}" aria-label="Effacer la zone ${i + 1}">Effacer</button>` : ''}</div>
       <svg class="pad draw${ed ? ' on' : ''}" data-zone="${i}" data-sheet="${esc(tid)}" viewBox="0 0 200 180" role="img" aria-label="Zone défensive ${i + 1}">${RINK_BASE}<g class="strokes">${z.strokes.map(x => strokeSVG(x)).join('')}</g></svg>
       <textarea aria-label="Consignes de l’exercice ${i + 1}" placeholder="Consignes, points clés…" data-z="${i}" data-zk="notes"${ed ? '' : ' disabled'}>${esc(z.notes)}</textarea></section>`).join('')}
-      <section class="zone"><b style="font-family:var(--fc);font-size:1.1rem">Notes générales</b><textarea aria-label="Notes générales" placeholder="Matériel, objectifs de la séance, remarques…" data-z="-1" data-zk="notes" style="min-height:180px;flex:1"${ed ? '' : ' disabled'}>${esc(sh.notes || '')}</textarea></section>
+      <section class="zone"><b style="font-weight:600;font-size:1rem">Notes générales</b><textarea aria-label="Notes générales" placeholder="Matériel, objectifs de la séance, remarques…" data-z="-1" data-zk="notes" style="min-height:180px;flex:1"${ed ? '' : ' disabled'}>${esc(sh.notes || '')}</textarea></section>
     </div>`;
   const cell = (i, k, v, lab) => `<input aria-label="${lab}, ligne ${i + 1}" data-r="${i}" data-rk="${k}" value="${esc(v || '')}"${ed ? '' : ' disabled'}>`;
   const program = `<div class="tblwrap"><table class="tbl prog"><thead><tr><th>#</th><th style="min-width:160px">Exercice</th><th>Séries</th><th>Rép. / durée</th><th>Charge</th><th style="min-width:180px">Consignes</th>${ed ? '<th class="noprint"></th>' : ''}</tr></thead><tbody>
@@ -805,7 +905,7 @@ function ficheView(tid){
   ${ed && ice ? `<div class="card noprint" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px"><b>Crayon</b>${Object.entries(PEN).map(([k, v]) => `<button class="chip${U.pen === k ? ' on' : ''}" data-act="pen" data-v="${k}"><span class="swatch" style="background:${v[1]}"></span> ${v[0]}</button>`).join('')}<span class="muted small">Dessine au doigt, au stylet ou à la souris sur chaque zone. Pour une fiche vierge à remplir à la main, imprime-la telle quelle.</span></div>` : ''}
   <div class="printable" id="sheetWrap"><div class="sheet">
     <div class="sheet-head"><div><div class="brand" style="font-size:1.2rem">Goalie<b>Track</b></div><h2 style="margin-top:4px">${esc(t.theme || (ice ? 'Entraînement sur glace' : 'Entraînement hors glace'))}</h2></div>
-      <div class="small" style="text-align:right">${fmtDate(t.date, {weekday:'long', day:'2-digit', month:'long', year:'numeric'})}${t.time ? ', ' + esc(t.time) : ''}<br>${esc([a.name, !ice ? t.otype : '', t.place, t.duration ? t.duration + ' min' : ''].filter(Boolean).join(' / '))}</div></div>
+      <div class="small" style="text-align:right">${fmtDate(t.date, {weekday:'long', day:'2-digit', month:'long', year:'numeric'})}${t.time ? ', ' + esc(t.time) : ''}<br>${esc([a.name, !ice ? enumLbl('otype', t.otype) : '', t.place, t.duration ? t.duration + ' min' : ''].filter(Boolean).join(' / '))}</div></div>
     ${ice ? zones : program}</div></div>
   ${videosSection(t, ed)}`;
 }
@@ -916,24 +1016,24 @@ function openLibrary(tid){
 }
 function sheetHTML(tid){
   const t = list(K.trainings).find(x => same(x.id, tid)), sh = sheetOf(tid), a = athlete(), ice = isIce(t);
-  const base = RINK_BASE.replace(/var\(--ice\)/g, '#F7FAFD').replace(/var\(--rink\)/g, '#9AAAC0').replace(/var\(--red\)/g, '#D7263D').replace(/var\(--blue\)/g, '#1E8FF0').replace(/var\(--tint\)/g, '#DCEBFB').replace(/var\(--text\)/g, '#0B1B33');
+  const base = RINK_BASE.replace(/var\(--ice\)/g, '#F8FAFB').replace(/var\(--rink\)/g, '#9AA7B6').replace(/var\(--red\)/g, '#C3262D').replace(/var\(--blue\)/g, '#1D5FA6').replace(/var\(--tint\)/g, '#E6EEF7').replace(/var\(--text\)/g, '#18212C');
   const body = ice
     ? `<div class="g">${sh.zones.map((z, i) => `<div class="z"><b>${i + 1}. ${esc(z.title)}</b><svg viewBox="0 0 200 180">${base}${z.strokes.map(x => strokeSVG(x, true)).join('')}</svg><div class="n">${esc(z.notes)}</div></div>`).join('')}<div class="z"><b>Notes générales</b><div class="n" style="border:0">${esc(sh.notes || '')}</div></div></div>`
     : `<table><thead><tr><th>#</th><th>Exercice</th><th>Séries</th><th>Rép. / durée</th><th>Charge</th><th>Consignes</th></tr></thead><tbody>${sh.rows.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.sets)}</td><td>${esc(x.reps)}</td><td>${esc(x.load)}</td><td>${esc(x.notes)}</td></tr>`).join('')}</tbody></table><p class="n" style="border:0">${esc(sh.notes || '')}</p>`;
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Séance ${esc(t.theme || '')}</title><style>@page{size:A4;margin:12mm}body{font-family:Barlow,Segoe UI,Arial,sans-serif;color:#0B1B33;margin:16px;font-size:13px}h1{font-size:20px;margin:0}.g{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:10px}.z{border:1px solid #C9D3E0;border-radius:8px;padding:8px;break-inside:avoid}.z svg{display:block;height:56mm;margin:4px auto}.n{min-height:15mm;border-top:1px solid #C9D3E0;margin-top:4px;padding-top:4px;white-space:pre-wrap}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #C9D3E0;padding:6px 8px;text-align:left;vertical-align:top}</style></head><body>
-  <h1>${esc(t.theme || 'Séance')}</h1><div>${ice ? 'Sur glace' : 'Hors glace'} / ${fmtDate(t.date)}${t.time ? ', ' + esc(t.time) : ''} / ${esc([a.name, !ice ? t.otype : '', t.place].filter(Boolean).join(' / '))}</div>${body}</body></html>`;
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Séance ${esc(t.theme || '')}</title><style>@page{size:A4;margin:12mm}body{font-family:Segoe UI Variable Text,Segoe UI,-apple-system,Helvetica Neue,Arial,sans-serif;color:#18212C;margin:16px;font-size:13px}h1{font-size:20px;margin:0}.g{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:10px}.z{border:1px solid #C9D3E0;border-radius:8px;padding:8px;break-inside:avoid}.z svg{display:block;height:56mm;margin:4px auto}.n{min-height:15mm;border-top:1px solid #C9D3E0;margin-top:4px;padding-top:4px;white-space:pre-wrap}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #C9D3E0;padding:6px 8px;text-align:left;vertical-align:top}</style></head><body>
+  <h1>${esc(t.theme || 'Séance')}</h1><div>${ice ? 'Sur glace' : 'Hors glace'} / ${fmtDate(t.date)}${t.time ? ', ' + esc(t.time) : ''} / ${esc([a.name, !ice ? enumLbl('otype', t.otype) : '', t.place].filter(Boolean).join(' / '))}</div>${body}</body></html>`;
 }
 const trainFields = kind => kind === 'hors' ? [
   {k:'date', label:'Date', type:'date', required:true, def:todayISO()}, {k:'time', label:'Heure', type:'time'},
-  {k:'otype', label:'Type de séance', type:'select', options:OFFICE_TYPES},
-  {k:'status', label:'Statut', type:'select', options:['planifié', 'fait', 'annulé']},
+  {k:'otype', label:'Type de séance', type:'select', options:ENUM.otype},
+  {k:'status', label:'Statut', type:'select', options:ENUM.trainStatus},
   {k:'theme', label:'Thème', required:true, wide:true, ph:'ex. Réflexes et coordination œil-main'},
   {k:'place', label:'Lieu', ph:'ex. salle de sport'}, {k:'duration', label:'Durée (min)', type:'number'},
   {k:'intensity', label:'Intensité (1 à 5)', type:'select', options:[['', '–'], '1', '2', '3', '4', '5']},
   {k:'notes', label:'Notes', type:'textarea'}
 ] : [
   {k:'date', label:'Date', type:'date', required:true, def:todayISO()}, {k:'time', label:'Heure', type:'time'},
-  {k:'status', label:'Statut', type:'select', options:['planifié', 'fait', 'annulé']},
+  {k:'status', label:'Statut', type:'select', options:ENUM.trainStatus},
   {k:'theme', label:'Thème', required:true, wide:true, ph:'ex. Déplacements latéraux et rebonds'},
   {k:'place', label:'Patinoire'}, {k:'duration', label:'Durée (min)', type:'number'}, {k:'coach', label:'Encadrement'},
   {k:'notes', label:'Notes', type:'textarea'}
@@ -945,68 +1045,72 @@ function montage(){
     .map(e => ({e, m: byId.get(String(e.matchId))}))
     .sort((a, b) => String(a.m.date).localeCompare(String(b.m.date)) || (toSec(a.e.vStart) ?? 0) - (toSec(b.e.vStart) ?? 0));
 }
-const seqDesc = e => [e.result === 'goal' ? 'But' : 'Arrêt', e.saveType, e.shotType, e.zone].filter(Boolean).join(', ');
+// Description lisible d’un tir (libellés, pas codes).
+const actionLbl = (e, c) => [lbl('saveTypes', e.saveType, c), lbl('shotTypes', e.shotType, c), zoneLbl(e.zone)].filter(Boolean).join(', ');
+const seqDesc = e => [e.result === 'goal' ? 'But' : 'Arrêt', actionLbl(e)].filter(Boolean).join(', ');
 V.clips = () => {
   const ed = can('edit'), ms = matchesOfAthlete();
-  const tags = ['But', 'Arrêt clé', 'À revoir', 'Positif'];
   const items = mine(K.clips).filter(c => (!U.clipTag || c.tag === U.clipTag) && (!U.mxMatches.length || U.mxMatches.includes(String(c.matchId)))).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-  const tc = {'But':'red', 'Arrêt clé':'blue', 'À revoir':'', 'Positif':'ok'};
+  const tc = {goal:'red', key_save:'blue', review:'', positive:'ok'};
   const c = cfg(), seq = montage(), mxAll = evsF().filter(e => !e.quick);
   const noTime = mxAll.filter(e => !e.vStart).length;
   const dur = seq.reduce((t, {e}) => { const a = toSec(e.vStart), b = toSec(e.vEnd); return t + (a != null && b != null && b > a ? b - a : 0); }, 0);
   const opt = (k, label, values) => `<div class="fld"><label for="mx_${k}">${label}</label><select id="mx_${k}" class="in" data-chg="mx" data-k="${k}"><option value="">Tous</option>${values.map(v => { const [ov, ol] = Array.isArray(v) ? v : [v, v]; return `<option value="${esc(ov)}"${U.mx[k] === ov ? ' selected' : ''}>${esc(ol)}</option>`; }).join('')}</select></div>`;
   const uniq = fn => [...new Set(mxAll.map(fn).filter(Boolean))].sort();
+  // Codes de la liste active + codes présents dans les tirs (éléments retirés depuis), affichés par libellé.
+  const listOpts = (k, fld) => [...new Set([...actList(k, c).map(x => x.id), ...uniq(e => e[fld])])].map(id => [id, lbl(k, id, c)]);
   const montageCard = `<section class="card stack" style="gap:12px"><div><h2>Montage par type d’action</h2><p class="muted small" style="margin:4px 0 0">Regroupe toutes les séquences des tirs décomposés (temps vidéo début et fin), sur un ou plusieurs matchs.</p></div>
     ${filterBar()}
     <div><div class="small muted" style="font-weight:600;margin-bottom:6px">Matchs à inclure${U.mxMatches.length ? ' (' + U.mxMatches.length + ' choisi' + (U.mxMatches.length > 1 ? 's' : '') + ')' : ''}</div>
       <div class="chips"><button class="chip${!U.mxMatches.length ? ' on' : ''}" data-act="mx-match" data-id="">Tous les matchs</button>${matchesF().map(m => `<button class="chip${U.mxMatches.includes(String(m.id)) ? ' on' : ''}" data-act="mx-match" data-id="${esc(m.id)}" aria-pressed="${U.mxMatches.includes(String(m.id))}">${fmtDate(m.date, {day:'2-digit', month:'2-digit'})} ${esc(m.opp)}</button>`).join('')}</div>
       <p class="muted small" style="margin:6px 0 0">Touche un ou plusieurs matchs. Ce choix s’applique aussi à « Mes clips ».</p></div>
-    <div class="fields">${opt('result', 'Résultat', [['save', 'Arrêts'], ['goal', 'Buts']])}${opt('saveType', 'Type d’arrêt', [...new Set([...c.saveTypes, ...uniq(e => e.saveType)])])}${opt('shotType', 'Type de tir', [...new Set([...c.shotTypes, ...uniq(e => e.shotType)])])}${opt('zone', 'Zone d’origine', uniq(e => e.zone))}</div>
+    <div class="fields">${opt('result', 'Résultat', [['save', 'Arrêts'], ['goal', 'Buts']])}${opt('saveType', 'Type d’arrêt', listOpts('saveTypes', 'saveType'))}${opt('shotType', 'Type de tir', listOpts('shotTypes', 'shotType'))}${opt('zone', 'Zone d’origine', uniq(e => e.zone).map(z => [z, zoneLbl(z)]))}</div>
     <div><b>${seq.length} séquence${seq.length > 1 ? 's' : ''}</b>${dur ? ', durée totale ' + fmtDur(dur) : ''}${noTime ? ` <span class="muted small">(${noTime} tirs sans temps vidéo ne peuvent pas être inclus)</span>` : ''}</div>
-    ${seq.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>#</th><th>Match</th><th>Tiers</th><th>Vidéo</th><th>Action</th><th></th></tr></thead><tbody>${seq.slice(0, 60).map(({e, m}, i) => { const v = safeUrl(m.video); return `<tr><td>${i + 1}</td><td>${fmtDate(m.date, {day:'2-digit', month:'2-digit'})} ${esc(m.opp)}</td><td>${esc(e.period || '')}</td><td style="white-space:nowrap">${esc(e.vStart)}${e.vEnd ? '–' + esc(e.vEnd) : ''}</td><td>${e.result === 'goal' ? '<span class="tag red">But</span>' : '<span class="tag blue">Arrêt</span>'} ${esc([e.saveType, e.shotType, e.zone].filter(Boolean).join(', '))}</td><td>${v ? `<a class="btn btn-sm" href="${esc(v)}" target="_blank" rel="noopener">Ouvrir</a>` : ''}</td></tr>`; }).join('')}</tbody></table></div>${seq.length > 60 ? `<p class="muted small" style="margin:0">Les 60 premières séquences sont affichées ; la liste téléchargée les contient toutes.</p>` : ''}
+    ${seq.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>#</th><th>Match</th><th>Tiers</th><th>Vidéo</th><th>Action</th><th></th></tr></thead><tbody>${seq.slice(0, 60).map(({e, m}, i) => { const v = safeUrl(m.video); return `<tr><td>${i + 1}</td><td>${fmtDate(m.date, {day:'2-digit', month:'2-digit'})} ${esc(m.opp)}</td><td>${esc(e.period || '')}</td><td style="white-space:nowrap">${esc(e.vStart)}${e.vEnd ? '–' + esc(e.vEnd) : ''}</td><td>${e.result === 'goal' ? '<span class="tag red">But</span>' : '<span class="tag blue">Arrêt</span>'} ${esc(actionLbl(e, c))}</td><td>${v ? `<a class="btn btn-sm" href="${esc(v)}" target="_blank" rel="noopener">Ouvrir</a>` : ''}</td></tr>`; }).join('')}</tbody></table></div>${seq.length > 60 ? `<p class="muted small" style="margin:0">Les 60 premières séquences sont affichées ; la liste téléchargée les contient toutes.</p>` : ''}
     <div class="btns">${ed ? `<button class="btn btn-primary" data-act="mx-clips">Créer ${seq.length} clip${seq.length > 1 ? 's' : ''}</button>` : ''}<button class="btn" data-act="mx-csv">Télécharger la liste de montage (.csv)</button></div>` : '<p class="muted" style="margin:0">Aucune séquence avec ces critères. Renseigne les temps vidéo lors de la saisie des tirs.</p>'}
     <p class="muted small" style="margin:0">GoalieTrack ne fabrique pas de fichier vidéo : la vidéo reste chez Redplus. La liste donne l’ordre et les temps exacts pour enchaîner les séquences, ou pour les monter dans un logiciel vidéo si tu as le fichier du match.</p></section>`;
   return `<div class="head"><h1>Clips vidéo</h1>${ed ? '<button class="btn btn-primary" data-act="clip-add">Nouveau clip</button>' : ''}</div>
-  <div class="stack">${montageCard}<h2>Mes clips</h2><div class="chips"><button class="chip${!U.clipTag ? ' on' : ''}" data-act="clip-tag" data-v="">Tous</button>${tags.map(t => `<button class="chip${U.clipTag === t ? ' on' : ''}" data-act="clip-tag" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-  ${items.length ? `<div class="list">${items.map(c => { const m = ms.find(x => same(x.id, c.matchId)), v = m && safeUrl(m.video); return `<div class="item"><span class="jersey" style="font-size:1rem;-webkit-text-stroke:0;color:#fff">${esc(c.start || '–')}</span>
+  <div class="stack">${montageCard}<h2>Mes clips</h2><div class="chips"><button class="chip${!U.clipTag ? ' on' : ''}" data-act="clip-tag" data-v="">Tous</button>${ENUM.clipTag.map(([t, l]) => `<button class="chip${U.clipTag === t ? ' on' : ''}" data-act="clip-tag" data-v="${esc(t)}">${esc(l)}</button>`).join('')}</div>
+  ${items.length ? `<div class="list">${items.map(c => { const m = ms.find(x => same(x.id, c.matchId)), v = m && safeUrl(m.video); return `<div class="item"><span class="jersey" style="width:auto;min-width:52px;padding:0 6px;font-size:.88rem">${esc(c.start || '–')}</span>
       <span class="grow"><b>${esc(c.desc || 'Sans description')}</b><span class="muted small">${m ? esc(m.opp) + ', ' + fmtDate(m.date, {day:'2-digit', month:'2-digit'}) : 'Sans match'} / ${esc(c.start || '?')} à ${esc(c.end || '?')}</span></span>
-      <span class="tag ${tc[c.tag] || ''}">${esc(c.tag || '')}</span>${v ? `<a class="btn btn-sm" href="${esc(v)}" target="_blank" rel="noopener">Ouvrir</a>` : ''}${ed ? `<button class="btn btn-sm" data-act="clip-edit" data-id="${esc(c.id)}">Modifier</button>` : ''}</div>`; }).join('')}</div>`
+      <span class="tag ${tc[c.tag] || ''}">${esc(c.tag ? enumLbl('clipTag', c.tag) : '')}</span>${v ? `<a class="btn btn-sm" href="${esc(v)}" target="_blank" rel="noopener">Ouvrir</a>` : ''}${ed ? `<button class="btn btn-sm" data-act="clip-edit" data-id="${esc(c.id)}">Modifier</button>` : ''}</div>`; }).join('')}</div>`
     : `<div class="empty"><h2>Aucun clip</h2><p>Découpe tes séquences : début, fin et description. Depuis un match, le bouton « Clip » d’un tir le fait pour toi.</p></div>`}
   <p class="muted small">Les clips pointent vers la vidéo du match (lien Redplus). Le lecteur intégré dépendra de la réponse de Redplus.</p></div>`;
 };
 const clipFields = () => [
   {k:'matchId', label:'Match', type:'select', options:[['', 'Aucun'], ...matchesOfAthlete().map(m => [m.id, fmtDate(m.date, {day:'2-digit', month:'2-digit'}) + ' ' + m.opp])], wide:true},
   {k:'start', label:'Début (mm:ss)', mmss:true, required:true, ph:'48:12'}, {k:'end', label:'Fin (mm:ss)', mmss:true, ph:'48:21'},
-  {k:'tag', label:'Étiquette', type:'select', options:['But', 'Arrêt clé', 'À revoir', 'Positif']},
+  {k:'tag', label:'Étiquette', type:'select', options:ENUM.clipTag},
   {k:'desc', label:'Description', wide:true, required:true}
 ];
 
 V.objectifs = () => {
   const ed = can('edit'), c = cfg();
   const gl = mine(K.goals), ev = mine(K.evals).sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const stc = {'en cours':'blue', 'atteint':'ok', 'abandonné':''};
+  const stc = {active:'blue', reached:'ok', dropped:''};
   return `<div class="head"><h1>Évaluations et objectifs</h1><div class="btns">${ed ? '<button class="btn btn-primary" data-act="goal-add">Nouvel objectif</button><button class="btn" data-act="eval-add">Nouvelle évaluation</button>' : ''}</div></div>
   <div class="row">
-    <section class="card" style="flex:1 1 320px"><h2>Objectifs</h2>${gl.length ? `<div class="list">${gl.map(g => `<button class="item" ${ed ? `data-act="goal-edit" data-id="${esc(g.id)}"` : 'disabled style="cursor:default"'}><span class="grow"><span style="display:flex;justify-content:space-between;gap:8px"><b>${esc(g.title)}</b><span class="tag ${stc[g.status || 'en cours'] ?? ''}">${esc(g.status || 'en cours')}</span></span><span class="muted small">${esc(g.detail || '')}${g.due ? ' / échéance ' + fmtDate(g.due) : ''}</span></span></button>`).join('')}</div>` : '<p class="muted">Aucun objectif.</p>'}</section>
+    <section class="card" style="flex:1 1 320px"><h2>Objectifs</h2>${gl.length ? `<div class="list">${gl.map(g => `<button class="item" ${ed ? `data-act="goal-edit" data-id="${esc(g.id)}"` : 'disabled style="cursor:default"'}><span class="grow"><span style="display:flex;justify-content:space-between;gap:8px"><b>${esc(g.title)}</b><span class="tag ${stc[g.status || 'active'] ?? ''}">${esc(enumLbl('goalStatus', g.status || 'active'))}</span></span><span class="muted small">${esc(g.detail || '')}${g.due ? ' / échéance ' + fmtDate(g.due) : ''}</span></span></button>`).join('')}</div>` : '<p class="muted">Aucun objectif.</p>'}</section>
     <section class="card" style="flex:1 1 320px"><h2>Évaluations</h2>${ev.length ? ev.map((e, i) => `<div style="${i ? 'border-top:1px solid var(--soft);padding-top:12px;margin-top:12px' : ''}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>${fmtDate(e.date)}</b>${ed ? `<button class="btn btn-sm" data-act="eval-edit" data-id="${esc(e.id)}">Modifier</button>` : ''}</div>
-      ${c.skills.map(sk => { const v = Number((e.scores || {})[sk]) || 0; return `<div class="brow" style="grid-template-columns:minmax(110px,170px) minmax(0,1fr) 34px"><span>${esc(sk)}</span><span class="bar"><i style="width:${v * 20}%"></i></span><strong>${v || '–'}</strong></div>`; }).join('')}
+      ${actList('skills', c).map(sk => { const v = Number((e.scores || {})[sk.id]) || 0; return `<div class="brow" style="grid-template-columns:minmax(110px,170px) minmax(0,1fr) 34px"><span>${esc(sk.label)}</span><span class="bar"><i style="width:${v * 20}%"></i></span><strong>${v || '–'}</strong></div>`; }).join('')}
       ${e.comment ? `<p style="margin:8px 0 0">${esc(e.comment)}</p>` : ''}</div>`).join('') : '<p class="muted">Aucune évaluation. Notes de 1 à 5 par compétence.</p>'}</section>
   </div>`;
 };
-const goalFields = () => [{k:'title', label:'Objectif', required:true, wide:true, ph:'ex. Mitaine haute à 88 %'}, {k:'detail', label:'Détail', type:'textarea'}, {k:'due', label:'Échéance', type:'date'}, {k:'status', label:'Statut', type:'select', options:['en cours', 'atteint', 'abandonné']}];
-const evalFields = () => [{k:'date', label:'Date', type:'date', required:true, def:todayISO()}, ...cfg().skills.map(sk => ({k:'scores.' + sk, label:sk, type:'select', options:[['', '–'], '1', '2', '3', '4', '5']})), {k:'comment', label:'Commentaire', type:'textarea'}];
+const goalFields = () => [{k:'title', label:'Objectif', required:true, wide:true, ph:'ex. Mitaine haute à 88 %'}, {k:'detail', label:'Détail', type:'textarea'}, {k:'due', label:'Échéance', type:'date'}, {k:'status', label:'Statut', type:'select', options:ENUM.goalStatus}];
+// Les notes sont rangées par code de compétence (scores.rebounds), pas par libellé.
+const evalFields = () => [{k:'date', label:'Date', type:'date', required:true, def:todayISO()}, ...actList('skills').map(sk => ({k:'scores.' + sk.id, label:sk.label, type:'select', options:[['', '–'], '1', '2', '3', '4', '5']})), {k:'comment', label:'Commentaire', type:'textarea'}];
 
 V.medical = () => {
   const a = athlete(), ed = can('admin');
   const stt = (rd(K.medstatus, {}) || {})[a.id] || {};
   const items = mine(K.medical).sort((x, y) => String(y.date).localeCompare(String(x.date)));
-  const sc = {'Apte':'ok', 'Apte avec restrictions':'blue', 'Indisponible':'red'};
+  const sc = {fit:'ok', restricted:'blue', unavailable:'red'};
   return `<div class="head"><h1>Médical et physique</h1>${ed ? '<button class="btn btn-primary" data-act="med-add">Ajouter une entrée</button>' : ''}</div>
-  <div class="stack"><div class="lockbar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8CC6FF" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Dossier protégé. Jamais inclus dans les rapports.</div>
-  <section class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="muted small">Disponibilité</div><b style="font:700 1.5rem var(--fc)">${esc(stt.status || 'Non renseignée')}</b>${stt.since ? ` <span class="tag ${sc[stt.status] || ''}">depuis le ${fmtDate(stt.since)}</span>` : ''}${stt.note ? `<div class="muted small">${esc(stt.note)}</div>` : ''}</div>${ed ? '<button class="btn" data-act="med-status">Modifier</button>' : ''}</section>
-  <section class="card"><h2>Historique</h2>${items.length ? items.map(m => `<div style="border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:10px 0;display:flex;justify-content:space-between;gap:10px"><div><b>${fmtDate(m.date)}</b> <span class="tag">${esc(m.kind)}</span><div>${esc(m.text)}</div></div>${ed ? `<button class="btn btn-sm" data-act="med-edit" data-id="${esc(m.id)}">Modifier</button>` : ''}</div>`).join('') : '<p class="muted">Aucune entrée : blessures, tests physiques, contrôles.</p>'}</section></div>`;
+  <div class="stack"><div class="lockbar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Dossier protégé. Jamais inclus dans les rapports.</div>
+  <section class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="muted small">Disponibilité</div><b style="font:600 1.3rem var(--f)">${esc(stt.status ? enumLbl('medStatus', stt.status) : 'Non renseignée')}</b>${stt.since ? ` <span class="tag ${sc[stt.status] || ''}">depuis le ${fmtDate(stt.since)}</span>` : ''}${stt.note ? `<div class="muted small">${esc(stt.note)}</div>` : ''}</div>${ed ? '<button class="btn" data-act="med-status">Modifier</button>' : ''}</section>
+  <section class="card"><h2>Historique</h2>${items.length ? items.map(m => `<div style="border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:10px 0;display:flex;justify-content:space-between;gap:10px"><div><b>${fmtDate(m.date)}</b> <span class="tag">${esc(enumLbl('medKind', m.kind))}</span><div>${esc(m.text)}</div></div>${ed ? `<button class="btn btn-sm" data-act="med-edit" data-id="${esc(m.id)}">Modifier</button>` : ''}</div>`).join('') : '<p class="muted">Aucune entrée : blessures, tests physiques, contrôles.</p>'}</section></div>`;
 };
-const medFields = () => [{k:'date', label:'Date', type:'date', required:true, def:todayISO()}, {k:'kind', label:'Type', type:'select', options:['Blessure', 'Test physique', 'Contrôle', 'Autre']}, {k:'text', label:'Description', type:'textarea', required:true}];
+const medFields = () => [{k:'date', label:'Date', type:'date', required:true, def:todayISO()}, {k:'kind', label:'Type', type:'select', options:ENUM.medKind}, {k:'text', label:'Description', type:'textarea', required:true}];
 
 function ensureFolders(aid){
   if (!can('admin') || (ONLINE && baseRole !== 'admin')) return;
@@ -1038,8 +1142,8 @@ V.notes = () => {
   const items = mine(K.notes).sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.createdAt).localeCompare(String(a.createdAt)));
   return `<div class="head"><h1>Notes</h1></div><div class="stack">
   ${ed ? `<section class="card stack" style="gap:10px"><div class="fld"><label for="noteNew">Nouvelle note</label><textarea class="in" id="noteNew" style="min-height:90px" placeholder="Une observation, une idée d’exercice, un échange avec l’entraîneur…"></textarea></div>
-    <div class="row" style="align-items:center;gap:10px"><select class="in" id="noteTag" style="flex:1 1 160px">${['Match', 'Entraînement', 'Mental', 'Équipement', 'Autre'].map(t => `<option>${t}</option>`).join('')}</select><button class="btn btn-primary" data-act="note-add" style="flex:0 0 auto">Ajouter la note</button></div></section>` : ''}
-  ${items.length ? items.map(n => `<article class="card"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><span class="tag blue">${esc(n.tag)}</span><span class="muted small">${fmtDate(n.date)}${ed ? ` <button class="btn btn-sm" data-act="note-edit" data-id="${esc(n.id)}">Modifier</button>` : ''}</span></div><p style="margin:0;white-space:pre-wrap">${esc(n.text)}</p></article>`).join('') : '<p class="muted">Aucune note.</p>'}</div>`;
+    <div class="row" style="align-items:center;gap:10px"><select class="in" id="noteTag" style="flex:1 1 160px">${ENUM.noteTag.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select><button class="btn btn-primary" data-act="note-add" style="flex:0 0 auto">Ajouter la note</button></div></section>` : ''}
+  ${items.length ? items.map(n => `<article class="card"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><span class="tag blue">${esc(enumLbl('noteTag', n.tag))}</span><span class="muted small">${fmtDate(n.date)}${ed ? ` <button class="btn btn-sm" data-act="note-edit" data-id="${esc(n.id)}">Modifier</button>` : ''}</span></div><p style="margin:0;white-space:pre-wrap">${esc(n.text)}</p></article>`).join('') : '<p class="muted">Aucune note.</p>'}</div>`;
 };
 
 V.contacts = () => {
@@ -1047,13 +1151,13 @@ V.contacts = () => {
   const items = list(K.contacts).filter(x => !U.contactCat || x.cat === U.contactCat).sort((a, b) => String(a.name).localeCompare(String(b.name)));
   return `<div class="head"><div><h1>Contacts</h1><div class="muted small">Répertoire commun à tous les gardiens.</div></div>${ed ? '<button class="btn btn-primary" data-act="contact-add">Ajouter</button>' : ''}</div>
   <div class="stack"><input class="in" type="search" placeholder="Rechercher un contact" aria-label="Rechercher un contact" data-filter="#cList">
-  <div class="chips"><button class="chip${!U.contactCat ? ' on' : ''}" data-act="contact-cat" data-v="">Tous</button>${c.contactCats.map(x => `<button class="chip${U.contactCat === x ? ' on' : ''}" data-act="contact-cat" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-  <div class="list" id="cList">${items.map(p => { const ini = String(p.name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase(); return `<div class="item" data-search="${esc((p.name + ' ' + (p.org || '') + ' ' + (p.cat || '')).toLowerCase())}">
+  <div class="chips"><button class="chip${!U.contactCat ? ' on' : ''}" data-act="contact-cat" data-v="">Tous</button>${actList('contactCats', c).map(x => `<button class="chip${U.contactCat === x.id ? ' on' : ''}" data-act="contact-cat" data-v="${esc(x.id)}">${esc(x.label)}</button>`).join('')}</div>
+  <div class="list" id="cList">${items.map(p => { const ini = String(p.name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase(), cat = lbl('contactCats', p.cat, c); return `<div class="item" data-search="${esc((p.name + ' ' + (p.org || '') + ' ' + cat).toLowerCase())}">
     <span style="width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:var(--tint);color:var(--tint-ink);display:flex;align-items:center;justify-content:center;font-weight:700">${esc(ini)}</span>
-    <span class="grow"><b>${esc(p.name)}</b><span class="muted small">${esc([p.cat, p.org].filter(Boolean).join(' / '))}</span></span>
+    <span class="grow"><b>${esc(p.name)}</b><span class="muted small">${esc([cat, p.org].filter(Boolean).join(' / '))}</span></span>
     ${p.phone ? `<a class="btn btn-sm" href="tel:${esc(String(p.phone).replace(/[^\d+]/g, ''))}">Appeler</a>` : ''}${p.email ? `<a class="btn btn-sm" href="mailto:${esc(p.email)}">E-mail</a>` : ''}${ed ? `<button class="btn btn-sm" data-act="contact-edit" data-id="${esc(p.id)}">Modifier</button>` : ''}</div>`; }).join('') || '<p class="muted">Aucun contact.</p>'}</div></div>`;
 };
-const contactFields = () => [{k:'name', label:'Nom', required:true}, {k:'cat', label:'Catégorie', type:'select', options:cfg().contactCats}, {k:'org', label:'Club / structure'}, {k:'phone', label:'Téléphone', type:'tel'}, {k:'email', label:'E-mail', type:'email'}, {k:'note', label:'Remarque', type:'textarea'}];
+const contactFields = () => [{k:'name', label:'Nom', required:true}, {k:'cat', label:'Catégorie', type:'select', options:actList('contactCats').map(x => [x.id, x.label])}, {k:'org', label:'Club / structure'}, {k:'phone', label:'Téléphone', type:'tel'}, {k:'email', label:'E-mail', type:'email'}, {k:'note', label:'Remarque', type:'textarea'}];
 
 function scopedEvents(scope){
   const evs = evsF(), ms = matchesF(), fl = filterLabel();
@@ -1064,38 +1168,38 @@ function scopedEvents(scope){
   return {evs: evs.filter(e => same(e.matchId, scope)), label:'Match contre ' + m.opp + ', ' + fmtDate(m.date), min:3};
 }
 function bars(groups, min){
-  return groups.map(g => { const few = g.n < min, low = !few && g.pct < 88; return `<div class="brow"><span>${esc(g.key)}</span><span class="bar"><i class="${low ? 'red' : ''}" style="width:${few ? 0 : Math.max(0, (g.pct - 60) / 40 * 100).toFixed(0)}%"></i></span><strong class="${low ? 'low' : ''}">${few ? '–' : fmtPct(g.pct)}</strong><em>${g.n} tirs</em></div>`; }).join('');
+  return groups.map(g => { const few = g.n < min, low = !few && g.pct < 88; return `<div class="brow"><span>${esc(g.label ?? g.key)}</span><span class="bar"><i class="${low ? 'red' : ''}" style="width:${few ? 0 : Math.max(0, (g.pct - 60) / 40 * 100).toFixed(0)}%"></i></span><strong class="${low ? 'low' : ''}">${few ? '–' : fmtPct(g.pct)}</strong><em>${g.n} tirs</em></div>`; }).join('');
 }
 function heatGrid(evs, min, catches){
   let h = '';
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++){
     const cell = evs.filter(e => e.nx != null && cellOf(e).r === r && cellOf(e).c === c), s = st(cell);
     const few = s.n < min, low = !few && s.pct < 88, hi = !few && s.pct >= 94;
-    const bg = few ? 'var(--soft)' : low ? 'var(--redtint)' : hi ? 'var(--btn)' : 'var(--tint)';
-    const fg = few ? 'var(--muted)' : low ? 'var(--redtint-ink)' : hi ? '#fff' : 'var(--text)';
+    const bg = few ? 'var(--surface)' : low ? 'var(--red)' : hi ? 'var(--tint2)' : 'var(--tint)';
+    const fg = few ? 'var(--muted)' : low ? '#fff' : 'var(--text)';
     h += `<div style="background:${bg};color:${fg}" title="${esc(netLabel({nx:(c + .5) / 3, ny:(r + .5) / 3}, catches))}"><b>${few ? '–' : fmtPct(s.pct)}</b><span>${s.n} tirs</span></div>`;
   }
   return `<div class="heat" role="img" aria-label="Pourcentage d’arrêts par zone du filet">${h}</div>`;
 }
 V.analyse = () => {
-  const a = athlete(), inf = infoOf(a.id), ms = matchesF();
+  const a = athlete(), inf = infoOf(a.id), ms = matchesF(), c = cfg();
   const {evs, label, min} = scopedEvents(U.anScope), s = st(evs), saves = evs.filter(e => e.result === 'save');
   const wp = weakPoints(evs, min, inf.catches);
-  const dist = groupBy(saves, e => e.saveType), tot = saves.filter(e => e.saveType).length;
-  const shades = ['var(--navy)', 'var(--blue)', '#7FBEF7', '#B9D9F8', 'var(--line)'];
+  const dist = groupBy(saves, e => e.saveType, v => lbl('saveTypes', v, c)), tot = saves.filter(e => e.saveType).length;
+  const shades = ['var(--blue)', 'var(--tint-ink)', 'var(--tint2)', 'var(--tint)', 'var(--line)'];
   return `<div class="head"><h1>Analyse</h1><select class="in" style="width:auto;min-width:240px" data-chg="an-scope" aria-label="Période analysée"><option value="season"${U.anScope === 'season' ? ' selected' : ''}>Tous les matchs</option><option value="last5"${U.anScope === 'last5' ? ' selected' : ''}>5 derniers matchs</option>${ms.map(m => `<option value="${esc(m.id)}"${same(U.anScope, m.id) ? ' selected' : ''}>${fmtDate(m.date, {day:'2-digit', month:'2-digit'})} ${esc(m.opp)}</option>`).join('')}</select></div>
   <div style="margin-bottom:14px">${filterBar()}</div>
   ${!evs.length ? '<div class="empty"><h2>Pas encore de tirs</h2><p>Saisis des tirs dans un match pour voir l’analyse.</p></div>' : `<div class="stack">
-    <section class="card" style="display:flex;flex-wrap:wrap;gap:28px"><div><div class="muted small">${esc(label)}</div><b style="font:700 2.4rem/1 var(--fc)">${fmtPct(s.pct)}</b></div><div><div class="muted small">Tirs</div><b style="font:700 2.4rem/1 var(--fc)">${s.n}</b></div><div><div class="muted small">Buts encaissés</div><b style="font:700 2.4rem/1 var(--fc)">${s.g}</b></div></section>
-    <section class="card"><h2>Points faibles détectés</h2>${wp.length ? wp.map(w => `<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--soft)"><span><span class="tag">${w.cat}</span> ${esc(w.key)} <span class="muted small">(${w.sv}/${w.n})</span></span><b class="low">${fmtPct(w.pct)}</b></div>`).join('') : `<p class="muted small" style="margin:0">Aucune catégorie sous 88 % avec au moins ${min} tirs.</p>`}</section>
-    <div class="figs"><figure class="card"><figcaption>Filet vu du tireur (${inf.catches === 'right' ? 'mitaine à gauche de l’image' : 'mitaine à droite de l’image'})</figcaption>${heatGrid(evs, min, inf.catches)}<p class="muted small" style="margin:8px 0 0">Rouge : sous 88 %. Bleu foncé : 94 % et plus. Gris : moins de ${min} tirs.</p></figure>
+    <div class="kpis"><div class="kpi"><b>${fmtPct(s.pct)}</b><span>${esc(label)}</span></div><div class="kpi"><b>${s.n}</b><span>Tirs</span></div><div class="kpi"><b>${s.g}</b><span>Buts encaissés</span></div></div>
+    <section class="card"><h2>Points faibles détectés</h2>${wp.length ? wp.map(w => `<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--soft)"><span><span class="tag">${w.cat}</span> ${esc(w.label)} <span class="muted small">(${w.sv}/${w.n})</span></span><b class="low">${fmtPct(w.pct)}</b></div>`).join('') : `<p class="muted small" style="margin:0">Aucune catégorie sous 88 % avec au moins ${min} tirs.</p>`}</section>
+    <div class="figs"><figure class="card"><figcaption>Filet vu du tireur (${inf.catches === 'right' ? 'mitaine à gauche de l’image' : 'mitaine à droite de l’image'})</figcaption>${heatGrid(evs, min, inf.catches)}${heatKey(min)}</figure>
       <figure class="card"><figcaption>Origine des tirs</figcaption>${rinkSVG('anRink', evs, null, false)}${legend}</figure></div>
-    <section class="card"><h2>Par zone d’origine</h2>${bars(groupBy(evs, e => e.zone), min)}</section>
+    <section class="card"><h2>Par zone d’origine</h2>${bars(groupBy(evs, e => e.zone, zoneLbl), min)}</section>
     <section class="card"><h2>Par tiers</h2>${bars(PERIODS.map(([pp, l]) => { const x = st(evs.filter(e => String(e.period) === pp)); return {key:l, n:x.n, sv:x.sv, pct:x.pct ?? 0}; }).filter(x => x.n), min)}</section>
-    <section class="card"><h2>Par type de tir</h2>${bars(groupBy(evs.filter(e => !e.quick), e => e.shotType), min)}
+    <section class="card"><h2>Par type de tir</h2>${bars(groupBy(evs.filter(e => !e.quick), e => e.shotType, v => lbl('shotTypes', v, c)), min)}
       ${evs.some(e => e.quick) ? `<p class="muted small" style="margin:10px 0 0">${evs.filter(e => e.quick).length} tirs viennent de matchs saisis en totaux par tiers : ils comptent dans le total et par tiers, pas dans les analyses par zone, par type de tir ni dans le filet.</p>` : ''}</section>
     <section class="card"><h2>Types d’arrêts</h2>${tot ? `<div style="display:flex;height:14px;border-radius:7px;overflow:hidden">${dist.slice(0, 5).map((d, i) => `<span style="width:${d.n / tot * 100}%;background:${shades[i]}"></span>`).join('')}</div>
-      <div class="chips" style="margin-top:8px">${dist.map((d, i) => `<span class="small" style="margin-right:10px"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${shades[Math.min(i, 4)]};margin-right:5px"></i>${esc(d.key)} ${Math.round(d.n / tot * 100)} %</span>`).join('')}</div>` : '<p class="muted small" style="margin:0">Aucun type d’arrêt renseigné.</p>'}</section>
+      <div class="chips" style="margin-top:8px">${dist.map((d, i) => `<span class="small" style="margin-right:10px"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${shades[Math.min(i, 4)]};margin-right:5px"></i>${esc(d.label)} ${Math.round(d.n / tot * 100)} %</span>`).join('')}</div>` : '<p class="muted small" style="margin:0">Aucun type d’arrêt renseigné.</p>'}</section>
   </div>`}`;
 };
 
@@ -1104,25 +1208,25 @@ function reportHTML(){
   const {evs, label, min} = scopedEvents(U.repSubject), s = st(evs);
   const wp = weakPoints(evs, min, inf.catches), sg = strengths(evs, min, inf.catches);
   const ms = U.repSubject === 'season' ? matchesF() : U.repSubject === 'last5' ? matchesF().slice(0, 5) : matchesF().filter(m => same(m.id, U.repSubject));
-  const gl = mine(K.goals).filter(g => (g.status || 'en cours') === 'en cours');
-  const H = t => `<h2 style="font-family:'Barlow Condensed',Arial Narrow,sans-serif;font-size:20px;margin:22px 0 8px;color:#0B1B33;border-bottom:2px solid #1E8FF0;padding-bottom:4px">${t}</h2>`;
-  const row = (l, r, red) => `<tr><td style="padding:5px 0;border-bottom:1px solid #E6ECF3">${l}</td><td style="padding:5px 0;border-bottom:1px solid #E6ECF3;text-align:right;font-weight:700;color:${red ? '#C0182F' : '#0B1B33'}">${r}</td></tr>`;
-  let body = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px">Goalie<span style="color:#0B6FD0">Track</span></div><div style="font-size:12px;color:#5B6B82">${parents ? 'Bilan pour les parents' : 'Rapport entraîneur'} / ${new Date().toLocaleDateString('fr-CH')}</div></div>
-  <div style="background:#0B1B33;color:#fff;border-radius:10px;padding:16px 20px;margin-top:14px;display:flex;gap:18px;align-items:center"><div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:56px;line-height:.85;color:transparent;-webkit-text-stroke:1.5px #1E8FF0">${esc(inf.number || '')}</div><div><div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1">${esc(a.name)}</div><div style="color:#B8C6DA;font-size:13px">${esc([a.cat, inf.club].filter(Boolean).join(' / '))} / ${esc(label)}</div></div></div>`;
+  const gl = mine(K.goals).filter(g => (g.status || 'active') === 'active'), c = cfg();
+  const H = t => `<h2 style="font-size:16px;font-weight:600;margin:22px 0 6px;color:#18212C;border-bottom:1px solid #DCE2E9;padding-bottom:4px">${t}</h2>`;
+  const row = (l, r, red) => `<tr><td style="padding:5px 0;border-bottom:1px solid #ECF0F4">${l}</td><td style="padding:5px 0;border-bottom:1px solid #ECF0F4;text-align:right;font-weight:700;color:${red ? '#A01E24' : '#18212C'}">${r}</td></tr>`;
+  let body = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700;font-size:18px">Goalie<span style="color:#C3262D">Track</span></div><div style="font-size:12px;color:#5D6A79">${parents ? 'Bilan pour les parents' : 'Rapport entraîneur'} / ${new Date().toLocaleDateString('fr-CH')}</div></div>
+  <div style="margin-top:18px;padding-bottom:12px;border-bottom:1px solid #DCE2E9"><div style="font-weight:600;font-size:26px;line-height:1.2;letter-spacing:-.01em">${esc(a.name)}</div><div style="color:#5D6A79;font-size:13px;margin-top:2px">${esc([inf.number ? 'N° ' + inf.number : '', a.cat, inf.club, label].filter(Boolean).join(', '))}</div></div>`;
   if (parents){
     body += H('En bref') + `<p style="margin:0">${s.n ? `Sur ${s.n} tirs analysés, ${esc(a.name.split(' ')[0])} a réalisé ${s.sv} arrêts${s.pct != null ? ` (${fmtPct(s.pct)})` : ''}.` : 'Pas encore assez de données pour un bilan chiffré.'}</p>`;
-    body += H('Points forts') + (sg.length ? `<ul style="margin:0;padding-left:18px">${sg.slice(0, 4).map(g => `<li>${esc(g.key)} : très solide (${fmtPct(g.pct)})</li>`).join('')}</ul>` : '<p style="margin:0">Les points forts apparaîtront avec plus de matchs saisis.</p>');
-    body += H('Axes de travail') + (wp.length ? `<ul style="margin:0;padding-left:18px">${wp.slice(0, 3).map(w => `<li>${esc(w.key)} : axe de progression travaillé à l’entraînement</li>`).join('')}</ul>` : '<p style="margin:0">Pas d’axe prioritaire pour le moment : on continue sur cette lancée.</p>');
+    body += H('Points forts') + (sg.length ? `<ul style="margin:0;padding-left:18px">${sg.slice(0, 4).map(g => `<li>${esc(g.label)} : très solide (${fmtPct(g.pct)})</li>`).join('')}</ul>` : '<p style="margin:0">Les points forts apparaîtront avec plus de matchs saisis.</p>');
+    body += H('Axes de travail') + (wp.length ? `<ul style="margin:0;padding-left:18px">${wp.slice(0, 3).map(w => `<li>${esc(w.label)} : axe de progression travaillé à l’entraînement</li>`).join('')}</ul>` : '<p style="margin:0">Pas d’axe prioritaire pour le moment : on continue sur cette lancée.</p>');
     if (gl.length) body += H('Objectifs en cours') + `<ul style="margin:0;padding-left:18px">${gl.map(g => `<li>${esc(g.title)}</li>`).join('')}</ul>`;
   } else {
     body += H('Chiffres clés') + `<table style="width:100%;border-collapse:collapse;font-size:14px">${row('Tirs reçus', s.n)}${row('Arrêts', s.sv)}${row('Buts encaissés', s.g)}${row('% d’arrêts', fmtPct(s.pct), s.pct != null && s.pct < 88)}</table>`;
-    body += H('Points faibles (sous 88 %, au moins ' + min + ' tirs)') + (wp.length ? `<table style="width:100%;border-collapse:collapse;font-size:14px">${wp.map(w => row(esc(w.cat + ' : ' + w.key) + ` <span style="color:#5B6B82">(${w.sv}/${w.n})</span>`, fmtPct(w.pct), true)).join('')}</table>` : '<p style="margin:0">Aucun.</p>');
-    body += H('Par zone d’origine') + `<table style="width:100%;border-collapse:collapse;font-size:14px">${groupBy(evs, e => e.zone).map(g => row(esc(g.key) + ` <span style="color:#5B6B82">(${g.n})</span>`, g.n < min ? '–' : fmtPct(g.pct), g.n >= min && g.pct < 88)).join('')}</table>`;
-    body += H('Par type de tir') + `<table style="width:100%;border-collapse:collapse;font-size:14px">${groupBy(evs, e => e.shotType).map(g => row(esc(g.key) + ` <span style="color:#5B6B82">(${g.n})</span>`, g.n < min ? '–' : fmtPct(g.pct), g.n >= min && g.pct < 88)).join('')}</table>`;
-    body += H('Dans le filet') + `<table style="width:100%;border-collapse:collapse;font-size:14px">${groupBy(evs, e => e.nx != null ? netLabel(e, inf.catches) : '').map(g => row(esc(g.key) + ` <span style="color:#5B6B82">(${g.n})</span>`, g.n < min ? '–' : fmtPct(g.pct), g.n >= min && g.pct < 88)).join('')}</table>`;
+    body += H('Points faibles (sous 88 %, au moins ' + min + ' tirs)') + (wp.length ? `<table style="width:100%;border-collapse:collapse;font-size:14px">${wp.map(w => row(esc(w.cat + ' : ' + w.label) + ` <span style="color:#5D6A79">(${w.sv}/${w.n})</span>`, fmtPct(w.pct), true)).join('')}</table>` : '<p style="margin:0">Aucun.</p>');
+    body += H('Par zone d’origine') + `<table style="width:100%;border-collapse:collapse;font-size:14px">${groupBy(evs, e => e.zone, zoneLbl).map(g => row(esc(g.label) + ` <span style="color:#5D6A79">(${g.n})</span>`, g.n < min ? '–' : fmtPct(g.pct), g.n >= min && g.pct < 88)).join('')}</table>`;
+    body += H('Par type de tir') + `<table style="width:100%;border-collapse:collapse;font-size:14px">${groupBy(evs, e => e.shotType, v => lbl('shotTypes', v, c)).map(g => row(esc(g.label) + ` <span style="color:#5D6A79">(${g.n})</span>`, g.n < min ? '–' : fmtPct(g.pct), g.n >= min && g.pct < 88)).join('')}</table>`;
+    body += H('Dans le filet') + `<table style="width:100%;border-collapse:collapse;font-size:14px">${groupBy(evs, e => e.nx != null ? netLabel(e, inf.catches) : '').map(g => row(esc(g.label) + ` <span style="color:#5D6A79">(${g.n})</span>`, g.n < min ? '–' : fmtPct(g.pct), g.n >= min && g.pct < 88)).join('')}</table>`;
     if (ms.length) body += H('Matchs') + `<table style="width:100%;border-collapse:collapse;font-size:14px">${ms.map(m => { const x = st(allEv().filter(e => same(e.matchId, m.id))); return row(fmtDate(m.date) + ' ' + esc(m.opp) + ' ' + esc(m.score || '') + ' ' + esc(m.res || ''), x.n ? x.sv + '/' + x.n + ', ' + fmtPct(x.pct) : '–', x.pct != null && x.pct < 88); }).join('')}</table>`;
   }
-  body += `<p style="margin-top:24px;font-size:11px;color:#5B6B82">Document confidentiel. Ne contient ni données médicales ni coordonnées.</p>`;
+  body += `<p style="margin-top:24px;font-size:11px;color:#5D6A79">Document confidentiel. Ne contient ni données médicales ni coordonnées.</p>`;
   return body;
 }
 V.rapports = () => {
@@ -1143,17 +1247,22 @@ V.rapports = () => {
 
 V.reglages = () => {
   const c = cfg(), adm = can('admin'), theme = rd(K.theme, 'auto');
-  const ta = (k, label) => `<div class="fld"><label for="cfg_${k}">${label} (une par ligne)</label><textarea class="in" id="cfg_${k}" data-cfg="${k}" style="min-height:150px"${adm ? '' : ' disabled'}>${esc(c[k].join('\n'))}</textarea></div>`;
+  const lists = U.cfgDraft || Object.fromEntries(LISTS.map(k => [k, c[k]]));
+  // Une ligne par élément : renommer garde le code, donc l’historique. Retirer masque l’élément pour la saisie sans effacer les tirs.
+  const ta = (k, label) => `<div class="fld"><label>${label}</label><div class="stack" style="gap:6px">${lists[k].map((x, i) => x.off ? '' : `<div style="display:flex;gap:6px"><input class="in" data-li="${k}" data-i="${i}" value="${esc(x.label)}" aria-label="${esc(label)}, élément ${i + 1}"${adm ? '' : ' disabled'}>${adm ? `<button type="button" class="btn btn-sm btn-danger" data-act="li-del" data-k="${k}" data-i="${i}" aria-label="Retirer ${esc(x.label)}">Retirer</button>` : ''}</div>`).join('')}
+    ${adm ? `<button type="button" class="btn btn-sm" data-act="li-add" data-k="${k}" style="align-self:flex-start">Ajouter</button>` : ''}</div></div>`;
   return `<div class="head"><h1>Réglages</h1></div><div class="stack">
   <section class="card"><h2>Connexion et accès</h2>
     ${ONLINE ? `<p style="margin:0 0 10px">Tu es connecté avec ton compte Claude. Ton accès : <b>${ROLE_LABEL[baseRole]}</b>${baseRole === 'admin' ? ' (propriétaire de la page)' : ''}. <span class="muted" data-sync></span></p>
-      <ul class="small" style="margin:0 0 12px;padding-left:18px"><li><b>Admin</b> : toi seul. Tu vois et modifies tout, y compris le médical.</li><li><b>Invité</b> : une personne à qui tu partages la page en lecture. Elle voit les matchs, les statistiques et les entraînements, mais jamais les coordonnées, le médical ni les dossiers protégés.</li><li><b>Édition</b> : une personne invitée comme éditrice. Elle peut saisir et voit les coordonnées, pas le médical.</li></ul>
+      <ul class="small" style="margin:0 0 12px;padding-left:18px"><li><b>Admin</b> : toi seul. Tu vois et modifies tout, y compris le médical.</li><li><b>Invité</b> : une personne à qui tu partages la page en lecture. Par défaut, elle voit les matchs, les statistiques et les entraînements, mais jamais les coordonnées, le médical, les notes, les évaluations ni les dossiers protégés.</li><li><b>Édition</b> : une personne invitée comme éditrice. Elle peut saisir et voit les coordonnées, pas le médical.</li></ul>
       <p class="muted small" style="margin:0 0 12px">Les invitations se font avec le bouton de partage de la page. Les données protégées ne sont pas envoyées à l’appareil d’un invité.</p>` : `<p class="muted small" style="margin:0 0 12px">Mode local : les données restent dans ce navigateur et il n’y a pas de comptes. Le rôle ci-dessous sert à tester l’affichage.</p>`}
     <div class="fields">
     ${!ONLINE || baseRole !== 'read' ? `<div class="fld"><label for="roleSel">${ONLINE ? 'Aperçu en tant que' : 'Rôle (test)'}</label><select class="in" id="roleSel" data-chg="role">${['admin', 'edit', 'read'].filter(r => !ONLINE || RANK[r] <= RANK[baseRole]).map(r => `<option value="${r}"${role() === r ? ' selected' : ''}>${ROLE_LABEL[r]}</option>`).join('')}</select></div>` : ''}
     <div class="fld"><label for="themeSel">Thème</label><select class="in" id="themeSel" data-chg="theme">${[['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']].map(([v, l]) => `<option value="${v}"${theme === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div></div></section>
-  <section class="card"><h2>Accès par dossier</h2><div class="fields">${TABS.map(([t, l]) => `<div class="fld"><label for="acc_${t}">${l}</label><select class="in" id="acc_${t}" data-acc="${t}"${adm ? '' : ' disabled'}>${[['read', 'Tous les rôles'], ['edit', 'Édition et admin'], ['admin', 'Admin seulement']].map(([v, x]) => `<option value="${v}"${c.access[t] === v ? ' selected' : ''}>${x}</option>`).join('')}</select></div>`).join('')}</div></section>
-  <section class="card"><h2>Listes de saisie</h2><div class="fields">${ta('saveTypes', 'Types d’arrêts')}${ta('shotTypes', 'Types de tir')}${ta('exits', 'Sorties')}${ta('skills', 'Compétences évaluées')}${ta('contactCats', 'Catégories de contacts')}</div>
+  <section class="card"><h2>Accès par dossier</h2>
+    <p class="muted small" style="margin:0 0 10px">${ONLINE ? 'Ce réglage décide aussi quelles données sont envoyées à chaque personne : un dossier réservé n’est jamais transmis à l’appareil d’un rôle inférieur.' : 'En ligne, ce réglage décide aussi quelles données sont envoyées à chaque rôle.'} Vue d’ensemble, Analyse et Rapports utilisent les données de Matchs. Le médical reste réservé à l’admin.</p>
+    <div class="fields">${TABS.map(([t, l]) => { const min = ACCESS_FLOOR[t] || 'read'; return `<div class="fld"><label for="acc_${t}">${l}</label><select class="in" id="acc_${t}" data-acc="${t}"${adm && min !== 'admin' ? '' : ' disabled'}>${[['read', 'Tous les rôles'], ['edit', 'Édition et admin'], ['admin', 'Admin seulement']].filter(([v]) => RANK[v] >= RANK[min]).map(([v, x]) => `<option value="${v}"${c.access[t] === v ? ' selected' : ''}>${x}</option>`).join('')}</select></div>`; }).join('')}</div></section>
+  <section class="card"><h2>Listes de saisie</h2><p class="muted small" style="margin:0 0 10px">Renommer un élément met à jour tout l’historique. Un élément retiré n’est plus proposé à la saisie, mais les tirs déjà saisis le gardent.</p><div class="fields">${ta('saveTypes', 'Types d’arrêts')}${ta('shotTypes', 'Types de tir')}${ta('exits', 'Sorties')}${ta('skills', 'Compétences évaluées')}${ta('contactCats', 'Catégories de contacts')}</div>
     ${adm ? '<div class="btns" style="margin-top:12px"><button class="btn btn-primary" data-act="cfg-save">Enregistrer les réglages</button><button class="btn" data-act="cfg-default">Revenir aux listes d’origine</button></div>' : '<p class="muted small">Seul l’admin peut modifier les réglages.</p>'}</section>
   <section class="card"><h2>Données</h2><p class="muted small" style="margin:0 0 10px">${ONLINE ? 'Les données sont enregistrées avec la page, dans ton compte : tu les retrouves sur ton téléphone et ton ordinateur.' : 'Tout est enregistré dans ce navigateur, sur cet appareil.'} Fais une sauvegarde régulière.</p>
     <div class="btns"><button class="btn" data-act="cfg-export">Exporter une sauvegarde (.json)</button>${adm ? `<label class="btn" for="importFile">Importer une sauvegarde</label><input id="importFile" type="file" accept=".json,application/json" data-chg="import" hidden><button class="btn" data-act="cfg-demo">Charger un exemple</button><button class="btn btn-danger" data-act="cfg-wipe">Tout effacer</button>` : ''}</div></section>
@@ -1230,7 +1339,7 @@ A['athlete-add'] = () => openForm({title:'Nouveau gardien', fields:[{k:'name', l
 A['athlete-edit'] = d => { const a = athletes().find(x => same(x.id, d.id)); if (!a) return; openForm({title:'Modifier le gardien', fields:[{k:'name', label:'Nom complet', required:true}, {k:'cat', label:'Catégorie'}], values:a, onSave: o => upsert(K.athletes, o),
   onDelete: can('admin') ? () => { [K.events, K.matches, K.trainings, K.goals, K.infos, K.clips, K.evals, K.medical, K.folders, K.docs, K.notes].forEach(k => wr(k, list(k).filter(x => !same(x.athleteId, a.id)))); removeFrom(K.athletes, a.id); if (same(activeId(), a.id)) wr(K.active, null); } : null}); };
 
-A['match-add'] = () => openForm({title:'Nouveau match', fields:matchFields(), values:{comp:'Championnat', cat:(athlete() || {}).cat || ''}, onSave: o => { const m = {...o, id:uid(), athleteId:activeId(), createdAt:new Date().toISOString()}; upsert(K.matches, m); newDraft(); setTimeout(() => { location.hash = '#match-' + m.id; }, 0); }});
+A['match-add'] = () => openForm({title:'Nouveau match', fields:matchFields(), values:{comp:'league', cat:(athlete() || {}).cat || ''}, onSave: o => { const m = {...o, id:uid(), athleteId:activeId(), createdAt:new Date().toISOString()}; upsert(K.matches, m); newDraft(); setTimeout(() => { location.hash = '#match-' + m.id; }, 0); }});
 A['match-edit'] = d => { const m = list(K.matches).find(x => same(x.id, d.id)); openForm({title:'Modifier le match', fields:matchFields(), values:m, onSave: o => upsert(K.matches, o), onDelete: () => { wr(K.events, list(K.events).filter(e => !same(e.matchId, m.id))); wr(K.clips, list(K.clips).filter(c => !same(c.matchId, m.id))); removeFrom(K.matches, m.id); location.hash = '#matchs'; }}); };
 A['tally-save'] = d => {
   const m = list(K.matches).find(x => same(x.id, d.id)); if (!m) return;
@@ -1260,10 +1369,10 @@ A['shot-save'] = () => {
   window.dispatchEvent(new CustomEvent('goalietrack:saved', {detail:e}));
 };
 A['shot-del'] = d => { if (confirm('Supprimer ce tir ?')){ removeFrom(K.events, d.id); render(); } };
-A['shot-clip'] = d => { const e = list(K.events).find(x => same(x.id, d.id)); if (!e) return; openForm({title:'Nouveau clip', fields:clipFields(), values:{matchId:e.matchId, start:e.vStart, end:e.vEnd, tag:e.result === 'goal' ? 'But' : 'Arrêt clé', desc:[e.result === 'goal' ? 'But' : 'Arrêt', e.shotType, e.zone].filter(Boolean).join(', ')}, onSave: o => upsert(K.clips, {...o, id:uid(), athleteId:activeId(), createdAt:new Date().toISOString()})}); };
+A['shot-clip'] = d => { const e = list(K.events).find(x => same(x.id, d.id)); if (!e) return; openForm({title:'Nouveau clip', fields:clipFields(), values:{matchId:e.matchId, start:e.vStart, end:e.vEnd, tag:e.result === 'goal' ? 'goal' : 'key_save', desc:[e.result === 'goal' ? 'But' : 'Arrêt', lbl('shotTypes', e.shotType), zoneLbl(e.zone)].filter(Boolean).join(', ')}, onSave: o => upsert(K.clips, {...o, id:uid(), athleteId:activeId(), createdAt:new Date().toISOString()})}); };
 
 A['train-kind'] = d => { U.trainKind = d.v; render(); };
-A['train-add'] = () => openForm({title: U.trainKind === 'hors' ? 'Nouvelle séance hors glace' : 'Nouvelle séance sur glace', fields:trainFields(U.trainKind), values:{kind:U.trainKind, status:'planifié'}, saveLabel:'Créer et ouvrir la séance', onSave: o => { const t = {...o, kind:U.trainKind, id:uid(), athleteId:activeId()}; upsert(K.trainings, t); setTimeout(() => { location.hash = '#fiche-' + t.id; }, 0); }});
+A['train-add'] = () => openForm({title: U.trainKind === 'hors' ? 'Nouvelle séance hors glace' : 'Nouvelle séance sur glace', fields:trainFields(U.trainKind), values:{kind:U.trainKind, status:'planned'}, saveLabel:'Créer et ouvrir la séance', onSave: o => { const t = {...o, kind:U.trainKind, id:uid(), athleteId:activeId()}; upsert(K.trainings, t); setTimeout(() => { location.hash = '#fiche-' + t.id; }, 0); }});
 A['row-add'] = () => { const sh = sheetOf(route().fiche); sh.rows.push({name:'', sets:'', reps:'', load:'', notes:''}); upsert(K.sheets, sh); render(); };
 A['row-del'] = d => { const sh = sheetOf(route().fiche); sh.rows.splice(+d.i, 1); upsert(K.sheets, sh); render(); };
 A['dlg-close'] = () => closeDlg();
@@ -1316,24 +1425,24 @@ A['sheet-dl'] = d => { const t = list(K.trainings).find(x => same(x.id, d.id)); 
 A['train-edit'] = d => { const t = list(K.trainings).find(x => same(x.id, d.id)); openForm({title: isIce(t) ? 'Modifier la séance sur glace' : 'Modifier la séance hors glace', fields:trainFields(t.kind || 'glace'), values:t, onSave: o => upsert(K.trainings, o), onDelete: () => { list(K.tvideos).filter(v => same(v.trainingId, t.id)).forEach(v => { idbDel(v.id); delete VURL[v.id]; }); wr(K.tvideos, list(K.tvideos).filter(v => !same(v.trainingId, t.id))); removeFrom(K.trainings, t.id); removeFrom(K.sheets, t.id); if (route().fiche) location.hash = '#entrainements'; }}); };
 A['mx-clips'] = () => {
   const seq = montage(), clips = list(K.clips); let n = 0;
-  seq.forEach(({e}) => { if (clips.some(c => same(c.matchId, e.matchId) && c.start === e.vStart)) return; clips.push({id:uid(), athleteId:activeId(), matchId:e.matchId, start:e.vStart, end:e.vEnd || '', tag: e.result === 'goal' ? 'But' : 'Arrêt clé', desc:seqDesc(e), createdAt:new Date().toISOString()}); n++; });
+  seq.forEach(({e}) => { if (clips.some(c => same(c.matchId, e.matchId) && c.start === e.vStart)) return; clips.push({id:uid(), athleteId:activeId(), matchId:e.matchId, start:e.vStart, end:e.vEnd || '', tag: e.result === 'goal' ? 'goal' : 'key_save', desc:seqDesc(e), createdAt:new Date().toISOString()}); n++; });
   if (n) wr(K.clips, clips); render(); toast(n ? n + ' clip' + (n > 1 ? 's créés' : ' créé') : 'Ces séquences existent déjà en clips');
 };
 A['mx-csv'] = () => {
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const rows = [['N°', 'Date', 'Adversaire', 'Catégorie', 'Lien vidéo', 'Tiers', 'Début', 'Fin', 'Résultat', 'Type d’arrêt', 'Type de tir', 'Zone', 'Sortie']]
-    .concat(montage().map(({e, m}, i) => [i + 1, m.date, m.opp, mCat(m), m.video || '', e.period || '', e.vStart, e.vEnd || '', e.result === 'goal' ? 'But' : 'Arrêt', e.saveType || '', e.shotType || '', e.zone || '', e.exit || '']));
+    .concat(montage().map(({e, m}, i) => [i + 1, m.date, m.opp, mCat(m), m.video || '', e.period || '', e.vStart, e.vEnd || '', e.result === 'goal' ? 'But' : 'Arrêt', lbl('saveTypes', e.saveType), lbl('shotTypes', e.shotType), zoneLbl(e.zone), lbl('exits', e.exit)]));
   saveFile('montage-goalietrack-' + todayISO() + '.csv', '\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n'), 'text/csv');
 };
 A['clip-tag'] = d => { U.clipTag = d.v; render(); };
-A['clip-add'] = () => openForm({title:'Nouveau clip', fields:clipFields(), values:{tag:'Arrêt clé'}, onSave: o => upsert(K.clips, {...o, id:uid(), athleteId:activeId(), createdAt:new Date().toISOString()})});
+A['clip-add'] = () => openForm({title:'Nouveau clip', fields:clipFields(), values:{tag:'key_save'}, onSave: o => upsert(K.clips, {...o, id:uid(), athleteId:activeId(), createdAt:new Date().toISOString()})});
 A['clip-edit'] = d => { const c = list(K.clips).find(x => same(x.id, d.id)); openForm({title:'Modifier le clip', fields:clipFields(), values:c, onSave: o => upsert(K.clips, o), onDelete: () => removeFrom(K.clips, c.id)}); };
-A['goal-add'] = () => openForm({title:'Nouvel objectif', fields:goalFields(), values:{status:'en cours'}, onSave: o => upsert(K.goals, {...o, id:uid(), athleteId:activeId()})});
+A['goal-add'] = () => openForm({title:'Nouvel objectif', fields:goalFields(), values:{status:'active'}, onSave: o => upsert(K.goals, {...o, id:uid(), athleteId:activeId()})});
 A['goal-edit'] = d => { const g = list(K.goals).find(x => same(x.id, d.id)); openForm({title:'Modifier l’objectif', fields:goalFields(), values:g, onSave: o => upsert(K.goals, o), onDelete: () => removeFrom(K.goals, g.id)}); };
 A['eval-add'] = () => openForm({title:'Nouvelle évaluation', fields:evalFields(), values:{scores:{}}, onSave: o => upsert(K.evals, {...o, id:uid(), athleteId:activeId()})});
 A['eval-edit'] = d => { const e = list(K.evals).find(x => same(x.id, d.id)); openForm({title:'Modifier l’évaluation', fields:evalFields(), values:e, onSave: o => upsert(K.evals, o), onDelete: () => removeFrom(K.evals, e.id)}); };
-A['med-status'] = () => { const all = rd(K.medstatus, {}) || {}; openForm({title:'Disponibilité', fields:[{k:'status', label:'Statut', type:'select', options:['Apte', 'Apte avec restrictions', 'Indisponible']}, {k:'since', label:'Depuis le', type:'date', def:todayISO()}, {k:'note', label:'Remarque', type:'textarea'}], values:all[activeId()] || {}, onSave: o => { all[activeId()] = o; wr(K.medstatus, all); }}); };
-A['med-add'] = () => openForm({title:'Nouvelle entrée', fields:medFields(), values:{kind:'Blessure'}, onSave: o => upsert(K.medical, {...o, id:uid(), athleteId:activeId()})});
+A['med-status'] = () => { const all = rd(K.medstatus, {}) || {}; openForm({title:'Disponibilité', fields:[{k:'status', label:'Statut', type:'select', options:ENUM.medStatus}, {k:'since', label:'Depuis le', type:'date', def:todayISO()}, {k:'note', label:'Remarque', type:'textarea'}], values:all[activeId()] || {}, onSave: o => { all[activeId()] = o; wr(K.medstatus, all); }}); };
+A['med-add'] = () => openForm({title:'Nouvelle entrée', fields:medFields(), values:{kind:'injury'}, onSave: o => upsert(K.medical, {...o, id:uid(), athleteId:activeId()})});
 A['med-edit'] = d => { const m = list(K.medical).find(x => same(x.id, d.id)); openForm({title:'Modifier l’entrée', fields:medFields(), values:m, onSave: o => upsert(K.medical, o), onDelete: () => removeFrom(K.medical, m.id)}); };
 A['folder-add'] = d => openForm({title: d.id ? 'Nouveau sous-dossier' : 'Nouveau dossier', fields:folderFields(), values:{minRole: d.id ? (list(K.folders).find(f => same(f.id, d.id)) || {}).minRole || 'read' : 'read'}, onSave: o => upsert(K.folders, {...o, id:uid(), athleteId:activeId(), parentId: d.id || null})});
 A['folder-edit'] = d => { const f = list(K.folders).find(x => same(x.id, d.id)); openForm({title:'Modifier le dossier', fields:folderFields(), values:f, onSave: o => upsert(K.folders, o), onDelete: () => {
@@ -1343,7 +1452,7 @@ A['folder-edit'] = d => { const f = list(K.folders).find(x => same(x.id, d.id));
 A['doc-add'] = d => openForm({title:'Nouveau document', fields:docFields(), onSave: o => upsert(K.docs, {...o, id:uid(), athleteId:activeId(), folderId:d.id})});
 A['doc-edit'] = d => { const x = list(K.docs).find(y => same(y.id, d.id)); openForm({title:'Modifier le document', fields:docFields(), values:x, onSave: o => upsert(K.docs, o), onDelete: () => removeFrom(K.docs, x.id)}); };
 A['note-add'] = () => { const t = document.getElementById('noteNew'), g = document.getElementById('noteTag'); const text = t.value.trim(); if (!text) return toast('Écris d’abord la note.'); upsert(K.notes, {id:uid(), athleteId:activeId(), date:todayISO(), tag:g.value, text, createdAt:new Date().toISOString()}); render(); toast('Note ajoutée'); };
-A['note-edit'] = d => { const n = list(K.notes).find(x => same(x.id, d.id)); openForm({title:'Modifier la note', fields:[{k:'date', label:'Date', type:'date', required:true}, {k:'tag', label:'Thème', type:'select', options:['Match', 'Entraînement', 'Mental', 'Équipement', 'Autre']}, {k:'text', label:'Note', type:'textarea', required:true}], values:n, onSave: o => upsert(K.notes, o), onDelete: () => removeFrom(K.notes, n.id)}); };
+A['note-edit'] = d => { const n = list(K.notes).find(x => same(x.id, d.id)); openForm({title:'Modifier la note', fields:[{k:'date', label:'Date', type:'date', required:true}, {k:'tag', label:'Thème', type:'select', options:ENUM.noteTag}, {k:'text', label:'Note', type:'textarea', required:true}], values:n, onSave: o => upsert(K.notes, o), onDelete: () => removeFrom(K.notes, n.id)}); };
 A['contact-cat'] = d => { U.contactCat = d.v; render(); };
 A['contact-add'] = () => openForm({title:'Nouveau contact', fields:contactFields(), onSave: o => upsert(K.contacts, {...o, id:uid()})});
 A['contact-edit'] = d => { const p = list(K.contacts).find(x => same(x.id, d.id)); openForm({title:'Modifier le contact', fields:contactFields(), values:p, onSave: o => upsert(K.contacts, o), onDelete: () => removeFrom(K.contacts, p.id)}); };
@@ -1370,17 +1479,41 @@ A['rep-version'] = d => { U.repVersion = d.v; render(); };
 A['rep-print'] = () => { try { window.print(); } catch { toast('Impression bloquée ici : télécharge le fichier et imprime-le.'); } };
 A['rep-dl'] = () => {
   const a = athlete();
-  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Rapport ${esc(a.name)}</title><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet"><style>@page{size:A4;margin:14mm}body{font-family:Barlow,Segoe UI,sans-serif;color:#0B1B33;max-width:760px;margin:24px auto;padding:0 16px;font-size:14px;line-height:1.5}</style></head><body>${reportHTML()}</body></html>`;
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Rapport ${esc(a.name)}</title><style>@page{size:A4;margin:14mm}body{font-family:Segoe UI Variable Text,Segoe UI,-apple-system,Helvetica Neue,Arial,sans-serif;color:#18212C;max-width:760px;margin:24px auto;padding:0 16px;font-size:14px;line-height:1.5}</style></head><body>${reportHTML()}</body></html>`;
   saveFile(`rapport-${a.name.toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-')}-${U.repVersion}.html`, html, 'text/html');
 };
 
+// Éditeur de listes : le brouillon garde les codes pendant qu’on ajoute ou retire des lignes.
+function collectLists(){
+  const lists = JSON.parse(JSON.stringify(U.cfgDraft || Object.fromEntries(LISTS.map(k => [k, cfg()[k]]))));
+  document.querySelectorAll('[data-li]').forEach(el => { const x = lists[el.dataset.li][+el.dataset.i]; if (x) x.label = el.value.trim(); });
+  return lists;
+}
+A['li-add'] = d => { U.cfgDraft = collectLists(); U.cfgDraft[d.k].push({id:'c_' + uid(), label:''}); render(); const els = document.querySelectorAll(`[data-li="${d.k}"]`); if (els.length) els[els.length - 1].focus(); };
+A['li-del'] = d => { U.cfgDraft = collectLists(); const x = U.cfgDraft[d.k][+d.i]; if (x) x.off = true; render(); };
 A['cfg-save'] = () => {
-  const c = rd(K.config, {}) || {};
-  document.querySelectorAll('[data-cfg]').forEach(el => { const v = el.value.split('\n').map(s => s.trim()).filter(Boolean); if (v.length) c[el.dataset.cfg] = [...new Set(v)]; });
+  const c = rd(K.config, {}) || {}, lists = collectLists(), cur = cfg();
+  for (const k of LISTS){
+    // Un élément vidé ou retiré reste connu (off) s’il était déjà enregistré, pour l’historique ; sinon il est oublié.
+    const saved = cur[k].map(x => x.id);
+    const items = lists[k].filter(x => (x.label && !x.off) || saved.includes(x.id)).map(x => (x.label && !x.off) ? x : {...x, label: x.label || lbl(k, x.id, cur), off:true});
+    if (!items.some(x => !x.off)) return toast('Chaque liste doit garder au moins un élément.');
+    c[k] = items;
+  }
+  const before = JSON.stringify(cfg().access);
   c.access = {...(c.access || {})}; document.querySelectorAll('[data-acc]').forEach(el => { c.access[el.dataset.acc] = el.value; });
-  wr(K.config, c); render(); toast('Réglages enregistrés');
+  c.schema = SCHEMA;
+  wr(K.config, c); U.cfgDraft = null;
+  if (JSON.stringify(cfg().access) !== before) repersistAll();
+  render(); toast('Réglages enregistrés');
 };
-A['cfg-default'] = () => { if (!confirm('Remettre les listes d’origine ? Les tirs déjà saisis gardent leurs valeurs.')) return; const c = rd(K.config, {}) || {}; ['saveTypes', 'shotTypes', 'exits', 'skills', 'contactCats'].forEach(k => delete c[k]); wr(K.config, c); render(); };
+A['cfg-default'] = () => {
+  if (!confirm('Remettre les listes d’origine ? Les tirs déjà saisis gardent leurs valeurs.')) return;
+  const c = rd(K.config, {}) || {}, cur = cfg();
+  // Les éléments ajoutés à la main restent connus (retirés) pour que l’historique garde son libellé.
+  LISTS.forEach(k => { c[k] = [...DEF[k].map(x => ({...x})), ...cur[k].filter(x => !DEF[k].some(y => y.id === x.id)).map(x => ({...x, off:true}))]; });
+  c.schema = SCHEMA; U.cfgDraft = null; wr(K.config, c); render();
+};
 A['cfg-export'] = () => {
   const data = {app:'GoalieTrack', version:1, exportedAt:new Date().toISOString(), data:{}};
   Object.values(K).forEach(k => { data.data[k] = rd(k, null); });
@@ -1398,7 +1531,7 @@ CHG['f-season'] = el => { U.fSeason = el.value; U.anScope = 'season'; U.repSubje
 CHG['f-cat'] = el => { U.fCat = el.value; U.anScope = 'season'; U.repSubject = 'season'; render(); };
 CHG['mx'] = el => { U.mx[el.dataset.k] = el.value; render(); };
 CHG['f-side'] = el => { U.fSide = el.value; U.anScope = 'season'; U.repSubject = 'season'; render(); };
-A['migrate'] = () => { const loc = U.migrate; U.migrate = null; if (!loc) return; [K.folders, ...Object.keys(loc).filter(k => k !== K.folders)].forEach(k => { if (loc[k] != null) wr(k, loc[k]); }); render(); toast('Données de cet appareil envoyées vers ton compte'); };
+A['migrate'] = () => { const loc = U.migrate; U.migrate = null; if (!loc) return; [K.folders, ...Object.keys(loc).filter(k => k !== K.folders)].forEach(k => { if (loc[k] != null) wr(k, loc[k]); }); if (migrateData()) repersistAll(); render(); toast('Données de cet appareil envoyées vers ton compte'); };
 A['migrate-skip'] = () => { U.migrate = null; render(); };
 CHG['theme'] = el => { wr(K.theme, el.value); applyTheme(); };
 async function addVideoFile(file, existing){
@@ -1420,14 +1553,20 @@ CHG['import'] = el => {
       const j = JSON.parse(r.result);
       if (!j || j.app !== 'GoalieTrack' || typeof j.data !== 'object') throw new Error('format');
       if (!confirm('Remplacer les données actuelles par cette sauvegarde ?')) return;
+      // Sauvegarde d’une ancienne version sans réglages : force la migration de ses données.
+      const jc = j.data[K.config];
+      if (!(jc && jc.schema >= SCHEMA)){ const cc = {...(rd(K.config, {}) || {})}; delete cc.schema; wr(K.config, cc); }
       Object.entries(j.data).forEach(([k, v]) => { if (k.startsWith('goalietrack.') && v != null) wr(k, v); });
-      render(); toast('Sauvegarde importée');
+      const n = migrateData(); if (n) repersistAll();
+      render(); toast('Sauvegarde importée' + (n ? ' et mise au nouveau format' : ''));
     } catch { toast('Ce fichier n’est pas une sauvegarde GoalieTrack.'); }
   };
   r.readAsText(f); el.value = '';
 };
 
 document.addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-href]');
+  if (tr && !e.target.closest('a,button') && /^#match-[A-Za-z0-9-]+$/.test(tr.dataset.href)){ location.hash = tr.dataset.href; return; }
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const fn = A[b.dataset.act]; if (!fn) return;
   e.preventDefault(); fn({...b.dataset});
@@ -1445,8 +1584,39 @@ document.addEventListener('input', e => {
   const q = el.value.trim().toLowerCase();
   document.querySelectorAll(el.dataset.filter + ' [data-search]').forEach(it => { it.style.display = !q || it.dataset.search.includes(q) ? '' : 'none'; });
 });
-window.addEventListener('hashchange', () => { U.infoDraft = null; U.vOpen = null; U.vStrokes = []; U.vDrawOn = false; U.vTime = 0; render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { U.infoDraft = null; U.cfgDraft = null;U.vOpen = null; U.vStrokes = []; U.vDrawOn = false; U.vTime = 0; render(); window.scrollTo(0, 0); });
 window.addEventListener('storage', e => { if (e.key && e.key.startsWith('goalietrack.')){ applyTheme(); render(); } });
+
+/* ================= Migration vers les codes stables (schéma 2) =================
+   Les anciennes versions enregistraient les libellés français (« Mitaine (Glove) », « planifié »…).
+   On les remplace par les codes, une seule fois, puis config.schema = 2. Une valeur inconnue (élément
+   ajouté à la main) devient son propre code : elle garde son libellé dans la liste de Réglages.
+   Renvoie le nombre de collections modifiées. */
+function migrateData(){
+  const stored = rd(K.config, null);
+  if (stored && stored.schema >= SCHEMA) return 0;
+  if (!athletes().length && !list(K.contacts).length) return 0;
+  if (ONLINE && baseRole !== 'admin') return 0; // seul l’admin réécrit les données partagées
+  const c = cfg(); let changed = 0;
+  // Config d’abord : en ligne, les collections réécrites ci-dessous vont directement dans leur nouveau niveau d’accès.
+  // Listes au format {id, label}. Notes et évaluations passent en « Édition et admin » si elles étaient au réglage par défaut d’avant.
+  const nc = {...(stored || {})}; LISTS.forEach(k => { nc[k] = c[k]; });
+  nc.access = {...(nc.access || {})}; ['notes', 'objectifs'].forEach(t => { if (!nc.access[t] || nc.access[t] === 'read') nc.access[t] = 'edit'; });
+  nc.schema = SCHEMA; wr(K.config, nc); changed++;
+  const mapArr = (k, fn) => { const l = list(k); let any = false; const out = l.map(x => { const y = fn({...x}); if (JSON.stringify(y) !== JSON.stringify(x)) any = true; return y; }); if (any){ wr(k, out); changed++; } };
+  mapArr(K.events, e => ({...e, zone: e.x != null ? zoneOf(e.x, e.y) : zoneId(e.zone), saveType:listId('saveTypes', e.saveType, c), shotType:listId('shotTypes', e.shotType, c), exit:listId('exits', e.exit, c)}));
+  mapArr(K.matches, m => ({...m, comp:enumId('comp', m.comp)}));
+  mapArr(K.trainings, t => ({...t, status:enumId('trainStatus', t.status), otype:enumId('otype', t.otype)}));
+  mapArr(K.goals, g => ({...g, status:enumId('goalStatus', g.status)}));
+  mapArr(K.medical, m => ({...m, kind:enumId('medKind', m.kind)}));
+  mapArr(K.notes, n => ({...n, tag:enumId('noteTag', n.tag)}));
+  mapArr(K.clips, x => ({...x, tag:enumId('clipTag', x.tag)}));
+  mapArr(K.contacts, p => ({...p, cat:listId('contactCats', p.cat, c)}));
+  mapArr(K.evals, e => ({...e, scores:Object.fromEntries(Object.entries(e.scores || {}).map(([s, v]) => [listId('skills', s, c), v]))}));
+  const ms = rd(K.medstatus, {}) || {}, ms2 = Object.fromEntries(Object.entries(ms).map(([id, s]) => [id, {...s, status:enumId('medStatus', s && s.status)}]));
+  if (JSON.stringify(ms) !== JSON.stringify(ms2)){ wr(K.medstatus, ms2); changed++; }
+  return changed;
+}
 
 /* ================= Données d'exemple (fictives) ================= */
 function loadDemo(){
@@ -1467,38 +1637,42 @@ function loadDemo(){
       let x, y;
       if (rnd() < .55){ x = 100 + (rnd() - .5) * 60; y = 35 + rnd() * 100; } else { x = 10 + rnd() * 180; y = 10 + rnd() * 165; }
       const nx = rnd(), ny = rnd(), cell = cellOf({nx, ny}), zone = zoneOf(x, y);
-      let pg = .06; if (cell.r === 0 && cell.c === 2) pg += .12; if (zone.startsWith('Slot bas')) pg += .07;
+      let pg = .06; if (cell.r === 0 && cell.c === 2) pg += .12; if (zone === 'slot_low') pg += .07;
       const goal = rnd() < pg; if (goal) goals++;
       const st0 = Math.floor(rnd() * 60), per = st0 < 20 ? '1' : st0 < 40 ? '2' : '3', vm = st0 + (+per - 1) * 18 + 4, vs = Math.floor(rnd() * 60);
-      const saveType = goal ? '' : cell.r === 0 ? (cell.c === 2 ? c.saveTypes[0] : cell.c === 0 ? c.saveTypes[1] : c.saveTypes[6]) : cell.r === 2 ? pick([c.saveTypes[2], c.saveTypes[5], c.saveTypes[3]]) : pick([c.saveTypes[6], c.saveTypes[2], c.saveTypes[9]]);
-      evs.push({id:uid(), athleteId:aid, matchId:mid, x:+x.toFixed(1), y:+y.toFixed(1), zone, nx:+nx.toFixed(3), ny:+ny.toFixed(3), result: goal ? 'goal' : 'save', saveType, shotType:pick(c.shotTypes), exit: goal ? '' : pick(c.exits), period:per,
+      const saveType = goal ? '' : cell.r === 0 ? (cell.c === 2 ? 'glove' : cell.c === 0 ? 'blocker' : 'body') : cell.r === 2 ? pick(['butterfly', 'pad', 'half_butterfly']) : pick(['body', 'butterfly', 'freeze']);
+      evs.push({id:uid(), athleteId:aid, matchId:mid, x:+x.toFixed(1), y:+y.toFixed(1), zone, nx:+nx.toFixed(3), ny:+ny.toFixed(3), result: goal ? 'goal' : 'save', saveType, shotType:pick(DEF.shotTypes).id, exit: goal ? '' : pick(DEF.exits).id, period:per,
         vStart: vm + ':' + String(vs).padStart(2, '0'), vEnd: (vm + (vs > 50 ? 1 : 0)) + ':' + String((vs + 9) % 60).padStart(2, '0'), createdAt:new Date(Date.now() - (i * 100 + n - k) * 1000).toISOString()});
     }
     const us = Math.floor(rnd() * 5) + 1;
-    ms.push({id:mid, athleteId:aid, date:d.toISOString().slice(0, 10), opp: i % 2 ? '@ ' + opp : opp, cat: i === 1 ? 'U20 Élite' : 'U18 AAA', comp: i === 2 || i === 4 ? 'Tournoi' : 'Championnat', side: i === 2 || i === 4 ? 'selection' : 'club', score: us + '–' + goals, res: us > goals ? 'V' : us < goals ? 'D' : 'VP', video:'', createdAt:now});
+    ms.push({id:mid, athleteId:aid, date:d.toISOString().slice(0, 10), opp: i % 2 ? '@ ' + opp : opp, cat: i === 1 ? 'U20 Élite' : 'U18 AAA', comp: i === 2 || i === 4 ? 'tournament' : 'league', side: i === 2 || i === 4 ? 'selection' : 'club', score: us + '–' + goals, res: us > goals ? 'V' : us < goals ? 'D' : 'VP', video:'', createdAt:now});
   });
-  ms.push({id:uid(), athleteId:aid, date:(() => { const d = new Date(base); d.setDate(d.getDate() - 45); return d.toISOString().slice(0, 10); })(), opp:'HC Trois-Lacs', cat:'U18 AAA', comp:'Amical', side:'club', score:'3–2', res:'V', video:'', tally:{'1':{s:9, g:1}, '2':{s:11, g:0}, '3':{s:8, g:1}}, createdAt:now});
+  ms.push({id:uid(), athleteId:aid, date:(() => { const d = new Date(base); d.setDate(d.getDate() - 45); return d.toISOString().slice(0, 10); })(), opp:'HC Trois-Lacs', cat:'U18 AAA', comp:'friendly', side:'club', score:'3–2', res:'V', video:'', tally:{'1':{s:9, g:1}, '2':{s:11, g:0}, '3':{s:8, g:1}}, createdAt:now});
   wr(K.events, evs); wr(K.matches, ms);
   const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   wr(K.trainings, [...list(K.trainings),
-    {id:uid(), athleteId:aid, date:day(2), time:'17:30', kind:'glace', status:'planifié', theme:'Déplacements latéraux et contrôle des rebonds', place:'Patinoire principale', duration:60},
-    {id:uid(), athleteId:aid, date:day(-1), time:'18:00', kind:'glace', status:'fait', theme:'Mitaine haute : lecture et timing', place:'Patinoire principale', duration:45},
-    {id:uid(), athleteId:aid, date:day(-5), time:'17:30', kind:'glace', status:'annulé', theme:'Situations de 2 contre 1', place:'Glace indisponible'},
-    {id:uid(), athleteId:aid, date:day(1), time:'12:15', kind:'hors', status:'planifié', otype:'Réflexes / coordination', intensity:'3', theme:'Réflexes et coordination', duration:40},
-    {id:uid(), athleteId:aid, date:day(-3), time:'12:15', kind:'hors', status:'fait', otype:'Mobilité / souplesse', intensity:'2', theme:'Mobilité des hanches', duration:30}]);
-  wr(K.goals, [...list(K.goals), {id:uid(), athleteId:aid, title:'Mitaine haute à 88 %', detail:'Sur les tirs du haut côté mitaine', due:day(60), status:'en cours'}, {id:uid(), athleteId:aid, title:'Freeze sur 70 % des tirs simples', due:day(30), status:'en cours'}]);
-  wr(K.evals, [...list(K.evals), {id:uid(), athleteId:aid, date:day(-14), scores:Object.fromEntries(c.skills.map((s, i) => [s, String([4, 4, 4, 3, 3, 5][i] || 3)])), comment:'Bonne gestion des rebonds, travailler la lecture des tirs masqués.'}]);
-  wr(K.notes, [...list(K.notes), {id:uid(), athleteId:aid, date:day(-3), tag:'Match', text:'Très calme sur les rebonds en 3e. Les buts viennent surtout du slot bas après un jeu derrière le filet.', createdAt:now}]);
-  if (!list(K.contacts).length) wr(K.contacts, [{id:uid(), name:'Marc Dubois (exemple)', cat:'Entraîneur des gardiens', org:'HC Lac-Bleu'}, {id:uid(), name:'Clinique du Sport (exemple)', cat:'Clinique / santé'}]);
-  const ms2 = rd(K.medstatus, {}) || {}; ms2[aid] = {status:'Apte', since:day(-12)}; wr(K.medstatus, ms2);
+    {id:uid(), athleteId:aid, date:day(2), time:'17:30', kind:'glace', status:'planned', theme:'Déplacements latéraux et contrôle des rebonds', place:'Patinoire principale', duration:60},
+    {id:uid(), athleteId:aid, date:day(-1), time:'18:00', kind:'glace', status:'done', theme:'Mitaine haute : lecture et timing', place:'Patinoire principale', duration:45},
+    {id:uid(), athleteId:aid, date:day(-5), time:'17:30', kind:'glace', status:'cancelled', theme:'Situations de 2 contre 1', place:'Glace indisponible'},
+    {id:uid(), athleteId:aid, date:day(1), time:'12:15', kind:'hors', status:'planned', otype:'reflexes', intensity:'3', theme:'Réflexes et coordination', duration:40},
+    {id:uid(), athleteId:aid, date:day(-3), time:'12:15', kind:'hors', status:'done', otype:'mobility', intensity:'2', theme:'Mobilité des hanches', duration:30}]);
+  wr(K.goals, [...list(K.goals), {id:uid(), athleteId:aid, title:'Mitaine haute à 88 %', detail:'Sur les tirs du haut côté mitaine', due:day(60), status:'active'}, {id:uid(), athleteId:aid, title:'Freeze sur 70 % des tirs simples', due:day(30), status:'active'}]);
+  wr(K.evals, [...list(K.evals), {id:uid(), athleteId:aid, date:day(-14), scores:Object.fromEntries(actList('skills', c).map((s, i) => [s.id, String([4, 4, 4, 3, 3, 5][i] || 3)])), comment:'Bonne gestion des rebonds, travailler la lecture des tirs masqués.'}]);
+  wr(K.notes, [...list(K.notes), {id:uid(), athleteId:aid, date:day(-3), tag:'match', text:'Très calme sur les rebonds en 3e. Les buts viennent surtout du slot bas après un jeu derrière le filet.', createdAt:now}]);
+  if (!list(K.contacts).length) wr(K.contacts, [{id:uid(), name:'Marc Dubois (exemple)', cat:'goalie_coach', org:'HC Lac-Bleu'}, {id:uid(), name:'Clinique du Sport (exemple)', cat:'clinic'}]);
+  const ms2 = rd(K.medstatus, {}) || {}; ms2[aid] = {status:'fit', since:day(-12)}; wr(K.medstatus, ms2);
   wr(K.active, aid);
 }
 
 applyTheme();
 if (window.claude && typeof window.claude.use === 'function'){
   document.getElementById('main').innerHTML = '<div class="empty"><h2>Chargement des données…</h2></div>';
-  initOnline().then(ok => { if (!ok) toast('Données du compte indisponibles : mode local sur cet appareil.'); render(); }, () => render());
-} else render();
+  initOnline().then(ok => {
+    if (!ok) toast('Données du compte indisponibles : mode local sur cet appareil.');
+    if (migrateData()) repersistAll();
+    render();
+  }, () => render());
+} else { migrateData(); render(); }
 })();
 </script>
 </body>
