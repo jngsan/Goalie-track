@@ -1,0 +1,22 @@
+# Réglages pour la CLI Supabase (supabase start / supabase test db / supabase functions deploy).
+# Sur le projet en ligne, reporter les mêmes choix dans le tableau de bord (voir README).
+project_id = "goalie-track"
+
+[auth]
+site_url = "http://127.0.0.1:5179"
+additional_redirect_urls = ["http://127.0.0.1:5179"]
+# Pas d'inscription libre : un compte ne se crée que par invitation (Edge Function accept-invite).
+enable_signup = false
+minimum_password_length = 10
+
+[auth.email]
+enable_signup = false
+enable_confirmations = false
+
+# Page « Rejoindre le club » : appelée par une personne qui n'a pas encore de compte.
+# La fonction vérifie elle-même le token d'invitation et, si besoin, la session.
+[functions.accept-invite]
+verify_jwt = false
+
+[functions.invite]
+verify_jwt = true
