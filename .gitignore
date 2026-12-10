@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+*.log
+# Sauvegardes exportées depuis le site : peuvent contenir des données personnelles
+goalietrack-sauvegarde-*.json
+montage-goalietrack-*.csv
+rapport-*.html
+fiche-entrainement-*.html
