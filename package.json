@@ -1,6 +1,7 @@
 {
   "name": "goalie-track",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "description": "Outils de développement seulement : le site n'a pas besoin de build.",
   "scripts": {

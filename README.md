@@ -177,6 +177,10 @@ Les tests `supabase/tests/rls_test.sql` prouvent notamment qu’un entraîneur n
 
 Le site traite des données de joueurs mineurs (coordonnées des parents, santé). Avant de saisir de vraies données, il faut une relecture de sécurité et de conformité à la nLPD (loi suisse sur la protection des données), en particulier pour une version en ligne. N’ajoute jamais de données réelles dans ce dépôt.
 
+## Licence
+
+© 2026 jngsan. Tous droits réservés. Le code est visible, mais aucune utilisation, copie, modification ni redistribution n’est permise sans autorisation écrite. Détails : [LICENSE](LICENSE). Les composants de tiers gardent leur propre licence (`vendor/supabase.js` : MIT).
+
 ## Suite prévue
 
 MVP en Next.js/React (PWA), API Node/TypeScript et PostgreSQL (Supabase), hébergé en Europe. Détails : [docs/cahier-des-charges.md](docs/cahier-des-charges.md).

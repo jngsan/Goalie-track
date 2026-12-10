@@ -1,21 +1,50 @@
-MIT License
+GoalieTrack
+Copyright (c) 2026 jngsan. Tous droits réservés. All rights reserved.
 
-Copyright (c) 2026 jngsan
+FRANÇAIS
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Ce logiciel, son code source, sa documentation, son design et ses éléments
+graphiques (ensemble, « le Logiciel ») sont la propriété exclusive de jngsan.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Aucune licence ni aucun droit n'est accordé, expressément ou implicitement.
+Sans l'autorisation écrite préalable du titulaire, il est interdit de copier,
+modifier, adapter, traduire, distribuer, publier, sous-licencier, vendre,
+louer, héberger pour des tiers ou exploiter le Logiciel, en tout ou en partie.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Le fait que le code soit consultable (par exemple sur GitHub) ne donne aucun
+droit de l'utiliser. Les contributions proposées au dépôt sont cédées au
+titulaire, sauf accord écrit contraire.
+
+Le Logiciel est fourni « tel quel », sans garantie d'aucune sorte. Dans les
+limites permises par la loi, le titulaire décline toute responsabilité pour
+les dommages liés à son utilisation.
+
+Les composants de tiers gardent leur propre licence, notamment
+vendor/supabase.js (licence MIT, voir vendor/supabase-LICENSE.txt).
+
+Droit applicable : droit suisse.
+
+Demandes d'autorisation : ouvrir un ticket sur le dépôt GitHub de jngsan.
+
+ENGLISH
+
+This software, its source code, documentation, design and graphic assets
+(together, "the Software") are the exclusive property of jngsan.
+
+No license or right is granted, expressly or by implication. Without the
+holder's prior written permission, you may not copy, modify, adapt, translate,
+distribute, publish, sublicense, sell, rent, host for third parties or
+otherwise exploit the Software, in whole or in part.
+
+Being able to view the code (for example on GitHub) grants no right to use it.
+Contributions submitted to the repository are assigned to the holder unless
+otherwise agreed in writing.
+
+The Software is provided "as is", without warranty of any kind. To the extent
+permitted by law, the holder disclaims all liability for damages arising from
+its use.
+
+Third-party components keep their own license, in particular
+vendor/supabase.js (MIT license, see vendor/supabase-LICENSE.txt).
+
+Governing law: Swiss law.
