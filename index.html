@@ -187,6 +187,21 @@ svg.draw.on{touch-action:none;cursor:crosshair}
 .vwrap video{width:100%;display:block;max-height:70vh}
 .swatch{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid var(--line)}
 .syncdot{font-size:.8rem}
+/* Comptes : connexion, invitations, administration (même style que le reste ; cibles tactiles de 44 px) */
+.app[hidden],.auth[hidden]{display:none!important}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--bg)}
+.auth-card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:24px 24px 28px}
+.auth-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.auth-card h1{font-size:1.4rem;margin:0 0 12px}
+.auth-card p{margin:0 0 12px}
+.auth-card .stack{gap:12px}
+.auth .btn,.acct .btn,.auth .in,.acct .in{min-height:44px}
+.langsw{flex:0 0 auto}.langsw button{min-width:44px;min-height:44px;padding:0 10px}
+.acct.narrow{max-width:560px}
+.in[readonly]{background:var(--soft);color:var(--muted)}
+.dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0}.dl dt{color:var(--muted)}.dl dd{margin:0}
+.acct .item{flex-wrap:wrap}
+.btn-danger.btn-strong{background:var(--red);border-color:var(--red);color:#fff}
 @media print{
   @page{size:A4;margin:12mm}
   :root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#fff;--surface:#fff;--text:#18212C;--muted:#5D6A79;--line:#C9D1DB;--soft:#ECF0F4;--tint:#E6EEF7;--tint2:#C7D9EE;--tint-ink:#164C86;--blue:#1D5FA6;--red:#C3262D;--red-ink:#A01E24;--ice:#F8FAFB;--rink:#9AA7B6;color-scheme:light}
@@ -210,9 +225,15 @@ svg.draw.on{touch-action:none;cursor:crosshair}
   <div class="mtop" id="mtop"></div>
   <main class="main" id="main"></main>
 </div>
+<div class="auth" id="auth" hidden></div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status"></div>
 
+<!-- Comptes : config.js (ignoré par git) contient l’URL du projet Supabase et sa clé publique.
+     Sans ce fichier, le site démarre en mode démo, sans comptes. -->
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="js/comptes.js"></script>
 <script>
 (() => {
 'use strict';
@@ -230,7 +251,7 @@ const mem = {};
 let EVC = null;
 let storageWarned = false;
 const LOCAL_ONLY = [K.active, K.theme, K.role];
-let ONLINE = false, db = null, baseRole = null, syncState = 'local';
+let ONLINE = false, baseRole = null, syncState = 'local';
 function rdLocal(k, d){
   try{
     const v = localStorage.getItem(k);
@@ -258,109 +279,212 @@ function removeFrom(k, id){ wr(k, list(k).filter(x => !same(x.id, id))); }
 const activeId = () => rd(K.active, null);
 const mine = k => list(k).filter(x => same(x.athleteId, activeId()));
 
-/* ================= Compte en ligne (données partagées, droits par niveau) =================
-   pub  : lisible par tous les invités, modifiable par Édition et Admin
-   sens : réservé à Édition et Admin
-   own  : réservé au propriétaire (Admin)
-   Chaque collection va dans le niveau choisi pour son onglet dans Réglages › Accès par dossier :
-   un onglet réservé ne masque pas seulement l’affichage, ses données ne sont pas envoyées aux autres rôles. */
-const TAB_OF = {[K.matches]:'matchs', [K.events]:'matchs', [K.trainings]:'entrainements', [K.sheets]:'entrainements', [K.tvideos]:'entrainements',
-  [K.clips]:'clips', [K.goals]:'objectifs', [K.evals]:'objectifs', [K.notes]:'notes', [K.medical]:'medical', [K.medstatus]:'medical', [K.contacts]:'contacts', [K.infos]:'infos'};
-// Collections synchronisées en un seul document {v}. Athletes, config et exlib restent lisibles par tous (pub).
-const SYNCED = [K.athletes, K.config, K.exlib, K.matches, K.trainings, K.tvideos, K.clips, K.goals, K.evals, K.notes, K.medical, K.medstatus, K.contacts];
-const BUCKETS = ['pub', 'sens', 'own'];
-const LEVEL_BUCKET = {read:'pub', edit:'sens', admin:'own'};
-const bucketOf = k => { const t = TAB_OF[k]; return t ? LEVEL_BUCKET[cfg().access[t]] || 'own' : 'pub'; };
-// Seule la partie « carte de joueur » de la fiche est visible des invités : ni taille, ni poids, ni statut de mineur.
+/* ================= Comptes Supabase =================
+   Sans config.js (ou sans clés), le site reste en mode démo : données sur cet appareil, rôle de test.
+   Avec config.js, il faut se connecter. Chaque gardien a ses lignes en base, protégées par la RLS :
+   - goalies : la fiche (nom, catégorie, club, sélection) ;
+   - goalie_records : matchs, tirs (une ligne par match), fiches et vidéos d’entraînement, clips, objectifs, notes,
+     dossiers « tous » et « édition », partie de la fiche visible par le joueur (infos) et par les entraîneurs (profile) ;
+   - goalie_sensitive : coordonnées, parents, contact d’urgence, médical, dossiers « admin » (admin seulement) ;
+   - trainings : les entraînements, rattachés au club ;
+   - settings : listes de saisie, répertoire d’exercices, contacts (admin).
+   Le navigateur ne reçoit que ce que la base autorise : un entraîneur ne voit que ses clubs, un joueur que sa fiche.
+   Les vérifications du site ne servent qu’à l’affichage ; la sécurité est dans la base (supabase/migrations). */
+const CONF = window.GT_CONFIG || {};
+const SUPA = !!(CONF.supabaseUrl && CONF.supabaseAnonKey && !/xxxx|remplace/i.test(CONF.supabaseUrl + CONF.supabaseAnonKey) && window.supabase && window.supabase.createClient);
+const sb = SUPA ? window.supabase.createClient(CONF.supabaseUrl, CONF.supabaseAnonKey, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}}) : null;
+// Compte connecté : profil, appartenances (club_id, role_in_club) et clubs visibles.
+const ACC = {user:null, profile:null, memberships:[], clubs:[], booting:SUPA};
+const newId = () => SUPA ? crypto.randomUUID() : uid();
+const coachOf = c => !!c && ACC.memberships.some(m => m.club_id === c && m.role_in_club === 'entraineur');
+// Clubs où l’utilisateur peut créer et modifier des fiches.
+const manageableClubs = () => ACC.clubs.filter(c => baseRole === 'admin' || coachOf(c.id));
+
+const PER = {[K.matches]:'matches', [K.sheets]:'sheets', [K.tvideos]:'tvideos', [K.clips]:'clips', [K.goals]:'goals', [K.evals]:'evals', [K.notes]:'notes', [K.medical]:'medical'};
+const PER_BY_NAME = Object.fromEntries(Object.entries(PER).map(([k, n]) => [n, k]));
+const SETTINGS = {config:K.config, exlib:K.exlib, contacts:K.contacts};
+// Fiche du gardien en trois parts : visible par le joueur, par les entraîneurs, par l’admin seulement.
 const PUB_FIELDS = ['athleteId','firstName','lastName','cat','club','team','number','catches','style','seasons','updatedAt'];
+const ADMIN_FIELDS = ['phone','email','address','school','guardians','emergency'];
+const pickFields = (o, keep) => Object.fromEntries(Object.entries(o || {}).filter(([f]) => keep(f)));
+const LEVEL_SIDE = {read:'r', edit:'r', admin:'s'};
 const sent = {}, queue = new Map();
 let pumping = false;
-const mayWrite = bucket => bucket === 'own' ? baseRole === 'admin' : baseRole !== 'read';
+// Chemins : g/<fiche>, r/<fiche>/<collection>, s/<fiche>/<collection>, t/<entraînement>, set/<réglage>.
+function mayWrite(path){
+  if (!ONLINE) return false;
+  if (baseRole === 'admin') return true;
+  return baseRole === 'edit' && (/^(g|r|t)\//.test(path) || path === 'set/exlib');
+}
 function setSync(st0){
   syncState = st0;
   const txt = {local:'Données sur cet appareil', ok:'Synchronisé', saving:'Enregistrement…', error:'Erreur d’enregistrement'}[st0] || '';
   document.querySelectorAll('[data-sync]').forEach(el => { el.textContent = txt; });
 }
-// Documents à écrire pour une collection. Un chemin à null efface ce document dans les autres niveaux
-// (cas d’un onglet dont le niveau d’accès vient de changer).
+// Club d’un entraînement : celui de la fiche que l’utilisateur entraîne (club ou sélection).
+function clubOfAthlete(a){
+  if (!a) return null;
+  if (baseRole === 'admin') return a.clubId || a.selectionId || null;
+  return [a.clubId, a.selectionId].find(coachOf) || a.clubId || a.selectionId || null;
+}
+const byAthlete = arr => { const by = {}; (arr || []).forEach(x => { if (x && x.athleteId != null) (by[x.athleteId] = by[x.athleteId] || []).push(x); }); return by; };
+const safeKey = s => String(s ?? 'none').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 64) || 'none';
+
+// Lignes à écrire pour une collection de l’application.
 function docsFor(k){
-  const v = mem[k], out = {}, b = bucketOf(k);
-  if (k === K.events){ const by = {}; (v || []).forEach(e => { const m = String(e.matchId || 'none'); (by[m] = by[m] || []).push(e); }); Object.entries(by).forEach(([m, items]) => { out[b + '/ev-' + m] = {items}; }); }
-  else if (k === K.sheets){ (v || []).forEach(sh => { out[b + '/sheet-' + sh.id] = sh; }); }
-  else if (k === K.infos){
-    out['pub/profiles'] = {items:(v || []).map(i => Object.fromEntries(PUB_FIELDS.filter(f => f in i).map(f => [f, i[f]])))};
-    const priv = b === 'own' ? 'own' : 'sens';
-    out[priv + '/infos'] = {items:(v || []).map(i => Object.fromEntries(Object.entries(i).filter(([f]) => f === 'athleteId' || !PUB_FIELDS.includes(f))))};
-    out[(priv === 'own' ? 'sens' : 'own') + '/infos'] = null;
+  const v = mem[k], out = {};
+  if (k === K.athletes) (v || []).forEach(a => { out['g/' + a.id] = {id:a.id, name:String(a.name || '').trim().slice(0, 120) || 'Sans nom', cat:String(a.cat || '').slice(0, 60), club_id:a.clubId || null, selection_id:a.selectionId || null}; });
+  else if (PER[k]){ const side = k === K.medical ? 's' : 'r'; Object.entries(byAthlete(v)).forEach(([aid, items]) => { out[side + '/' + aid + '/' + PER[k]] = {items}; }); }
+  else if (k === K.events) Object.entries(byAthlete(v)).forEach(([aid, items]) => {
+    const bm = {}; items.forEach(e => { const m = safeKey(e.matchId); (bm[m] = bm[m] || []).push(e); });
+    Object.entries(bm).forEach(([m, its]) => { out['r/' + aid + '/events.' + m] = {items:its}; });
+  });
+  else if (k === K.infos) (v || []).forEach(i => {
+    const aid = i.athleteId; if (aid == null) return;
+    out['r/' + aid + '/infos'] = {v:pickFields(i, f => PUB_FIELDS.includes(f))};
+    out['r/' + aid + '/profile'] = {v:pickFields(i, f => !PUB_FIELDS.includes(f) && !ADMIN_FIELDS.includes(f))};
+    out['s/' + aid + '/infos'] = {v:pickFields(i, f => ADMIN_FIELDS.includes(f))};
+  });
+  else if (k === K.medstatus) Object.entries(v || {}).forEach(([aid, s]) => { out['s/' + aid + '/medstatus'] = {v:s}; });
+  else if (k === K.folders || k === K.docs){
+    const name = k === K.folders ? 'folders' : 'docs';
+    const lvlOf = k === K.folders ? f => f.minRole || 'read' : d => ((mem[K.folders] || []).find(f => same(f.id, d.folderId)) || {}).minRole || 'read';
+    Object.entries(byAthlete(v)).forEach(([aid, items]) => ['read', 'edit', 'admin'].forEach(lv => {
+      const its = items.filter(x => lvlOf(x) === lv);
+      if (its.length) out[LEVEL_SIDE[lv] + '/' + aid + '/' + name + '.' + lv] = {items:its};
+    }));
   }
-  else if (k === K.folders){ Object.entries(LEVEL_BUCKET).forEach(([lv, bk]) => { out[bk + '/folders'] = {items:(v || []).filter(f => (f.minRole || 'read') === lv)}; }); }
-  else if (k === K.docs){ const lvl = id => ((mem[K.folders] || []).find(f => same(f.id, id)) || {}).minRole || 'read'; Object.entries(LEVEL_BUCKET).forEach(([lv, bk]) => { out[bk + '/docs'] = {items:(v || []).filter(d => lvl(d.folderId) === lv)}; }); }
-  else if (SYNCED.includes(k)){ const name = k.replace('goalietrack.', ''); BUCKETS.forEach(bk => { out[bk + '/' + name] = bk === b ? {v: v ?? null} : null; }); }
+  else if (k === K.trainings) (v || []).forEach(t => {
+    const a = (mem[K.athletes] || []).find(x => same(x.id, t.athleteId));
+    const club = a ? clubOfAthlete(a) : (t.clubId || null);
+    if (club) out['t/' + safeKey(t.id)] = {id:safeKey(t.id), club_id:club, goalie_id:a ? a.id : null, data:t};
+  });
+  else { const name = Object.keys(SETTINGS).find(n => SETTINGS[n] === k); if (name) out['set/' + name] = {v:v ?? null}; }
   return out;
 }
-// Après un changement de niveau d’accès : réécrit chaque collection dans son nouveau niveau et l’efface des autres.
+// Collection de l’application à laquelle appartient un chemin (pour repérer les lignes à effacer).
+function ownerOf(path){
+  const p = path.split('/'), c = p[2] || '';
+  if (p[0] === 'g') return K.athletes;
+  if (p[0] === 't') return K.trainings;
+  if (p[0] === 'set') return SETTINGS[p[1]];
+  if (c.startsWith('events.')) return K.events;
+  if (c === 'infos' || c === 'profile') return K.infos;
+  if (c === 'medstatus') return K.medstatus;
+  if (c.startsWith('folders.')) return K.folders;
+  if (c.startsWith('docs.')) return K.docs;
+  return PER_BY_NAME[c];
+}
 function repersistAll(){ if (!ONLINE) return; Object.values(K).forEach(k => { if (!LOCAL_ONLY.includes(k) && k in mem) persist(k); }); }
 function put(path, body){
-  if (!mayWrite(path.split('/')[0])) return;
+  if (!mayWrite(path)) return;
   const j = body == null ? null : JSON.stringify(body);
   if ((sent[path] ?? null) === j) return;
   if (j === null) delete sent[path]; else sent[path] = j;
   queue.set(path, j); pump();
+}
+async function writePath(path, j){
+  const p = path.split('/'), v = j === null ? null : JSON.parse(j);
+  let q;
+  if (p[0] === 'g') q = v ? sb.from('goalies').upsert(v) : sb.from('goalies').delete().eq('id', p[1]);
+  else if (p[0] === 'r' || p[0] === 's'){
+    const tb = p[0] === 'r' ? 'goalie_records' : 'goalie_sensitive';
+    q = v ? sb.from(tb).upsert({goalie_id:p[1], collection:p[2], data:v}) : sb.from(tb).delete().eq('goalie_id', p[1]).eq('collection', p[2]);
+  }
+  else if (p[0] === 't') q = v ? sb.from('trainings').upsert(v) : sb.from('trainings').delete().eq('id', p[1]);
+  else if (p[0] === 'set') q = v ? sb.from('settings').upsert({key:p[1], data:v}) : sb.from('settings').delete().eq('key', p[1]);
+  if (!q) return;
+  const {error} = await q;
+  if (error) throw error;
 }
 async function pump(){
   if (pumping) return; pumping = true; setSync('saving');
   let failed = false;
   while (queue.size){
     const [path, j] = queue.entries().next().value; queue.delete(path);
-    try { const ref = db.doc(path); if (j === null) await ref.delete(); else await ref.set(JSON.parse(j)); }
-    catch(e){ failed = true; console.error('[GoalieTrack] enregistrement refusé', path, e); }
+    try { await writePath(path, j); }
+    catch(e){ failed = true; delete sent[path]; console.error('[GoalieTrack] enregistrement refusé', path, e && e.message); }
   }
   pumping = false; setSync(failed ? 'error' : 'ok');
   if (failed) toast('Une partie des données n’a pas pu être enregistrée.');
 }
 function persist(k){
+  if (!ONLINE) return;
   const docs = docsFor(k);
   Object.entries(docs).forEach(([path, body]) => put(path, body));
-  const prefix = k === K.events ? '/ev-' : k === K.sheets ? '/sheet-' : null;
-  if (prefix) Object.keys(sent).forEach(path => { if (BUCKETS.some(bk => path.startsWith(bk + prefix)) && !(path in docs)) put(path, null); });
+  Object.keys(sent).forEach(path => { if (!(path in docs) && ownerOf(path) === k) put(path, null); });
 }
-const withTimeout = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
-async function initOnline(){
-  if (!(window.claude && typeof window.claude.use === 'function')) return false;
-  let d = null, u = null;
-  try { [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); } catch { return false; }
-  if (!d) return false;
-  let owner = false, editor = false;
-  try { owner = u ? await u.isOwner() : false; editor = u ? await u.canEdit() : false; } catch {}
-  const getAll = async name => { const snap = await withTimeout(d.collection(name).limit(1000).get(), 10000); return snap.docs.filter(x => x.exists).map(x => ({id:x.id, data:JSON.parse(JSON.stringify(x.data() || {}))})); };
-  let pub, sens = [], own = [];
-  try { pub = await getAll('pub'); } catch { return false; }
-  try { sens = await getAll('sens'); } catch {}
-  try { own = await getAll('own'); } catch {}
+async function fetchAll(table, cols){
+  const out = [];
+  for (let from = 0; ; from += 1000){
+    const {data, error} = await sb.from(table).select(cols).range(from, from + 999);
+    if (error) throw error;
+    out.push(...(data || []));
+    if (!data || data.length < 1000) return out;
+  }
+}
+// Charge le compte connecté et toutes les données que la base lui autorise.
+// Renvoie false sans session valide.
+async function loadAccount(){
+  const {data:ud, error:ue} = await sb.auth.getUser();
+  if (ue || !ud || !ud.user) return false;
+  const user = ud.user;
+  const [pr, ms, cl] = await Promise.all([
+    sb.from('profiles').select('id, role, full_name, locale').eq('id', user.id).maybeSingle(),
+    sb.from('memberships').select('club_id, role_in_club').eq('user_id', user.id),
+    sb.from('clubs').select('id, name, kind').order('name')]);
+  const err = pr.error || ms.error || cl.error; if (err) throw err;
+  ACC.user = user; ACC.profile = pr.data || null; ACC.memberships = ms.data || []; ACC.clubs = cl.data || [];
+  if (!ACC.profile) return true;
+  baseRole = ACC.profile.role === 'admin' ? 'admin' : ACC.memberships.some(m => m.role_in_club === 'entraineur') ? 'edit' : 'read';
+  const [gs, recs, sens, trs, sets] = await Promise.all([
+    fetchAll('goalies', 'id, name, cat, club_id, selection_id, user_id, created_at'),
+    fetchAll('goalie_records', 'goalie_id, collection, data'),
+    baseRole === 'admin' ? fetchAll('goalie_sensitive', 'goalie_id, collection, data') : Promise.resolve([]),
+    fetchAll('trainings', 'id, club_id, goalie_id, data'),
+    fetchAll('settings', 'key, data')]);
   const local = {};
   Object.values(K).forEach(k => { if (!LOCAL_ONLY.includes(k)){ const v = rdLocal(k, null); if (v != null) local[k] = v; } });
   Object.values(K).forEach(k => { if (!LOCAL_ONLY.includes(k)) delete mem[k]; });
-  db = d; baseRole = owner ? 'admin' : editor ? 'edit' : 'read'; ONLINE = true;
-  const evs = [], sheets = [], folders = [], docs = []; let profPub = [], profPriv = [];
-  const ingest = (bucket, rows) => rows.forEach(({id, data}) => {
-    sent[bucket + '/' + id] = JSON.stringify(data);
-    if (id.startsWith('ev-')) evs.push(...(data.items || []));
-    else if (id.startsWith('sheet-')) sheets.push(data);
-    else if (id === 'profiles') profPub = data.items || [];
-    else if (id === 'infos') profPriv = data.items || [];
-    else if (id === 'folders') folders.push(...(data.items || []));
-    else if (id === 'docs') docs.push(...(data.items || []));
-    else if (data.v != null) mem['goalietrack.' + id] = data.v;
+  [K.events, K.folders, K.docs, ...Object.keys(PER)].forEach(k => { mem[k] = []; });
+  mem[K.athletes] = gs.map(g => ({id:g.id, name:g.name, cat:g.cat, clubId:g.club_id, selectionId:g.selection_id, userId:g.user_id, createdAt:g.created_at}));
+  // Chaque élément est rattaché à la fiche de sa ligne, quoi qu’il contienne.
+  const add = (k, items, aid) => { mem[k].push(...(Array.isArray(items) ? items : []).map(x => ({...x, athleteId:aid}))); };
+  const infos = {}, medst = {};
+  [...recs, ...sens].forEach(({goalie_id:aid, collection:c, data}) => {
+    const d = data || {};
+    if (c.startsWith('events.')) add(K.events, d.items, aid);
+    else if (c === 'infos' || c === 'profile') infos[aid] = {...(infos[aid] || {}), ...(d.v || {}), athleteId:aid};
+    else if (c === 'medstatus') medst[aid] = d.v;
+    else if (c.startsWith('folders.')) add(K.folders, d.items, aid);
+    else if (c.startsWith('docs.')) add(K.docs, d.items, aid);
+    else if (PER_BY_NAME[c]) add(PER_BY_NAME[c], d.items, aid);
   });
-  ingest('pub', pub); ingest('sens', sens); ingest('own', own);
-  // Un même élément peut exister brièvement dans deux niveaux (changement d’accès en cours) : une seule copie.
-  const uniqById = arr => [...new Map(arr.map(x => [String(x.id), x])).values()];
-  mem[K.events] = uniqById(evs); mem[K.sheets] = uniqById(sheets); mem[K.folders] = folders; mem[K.docs] = docs;
-  const ids = [...new Set([...profPub, ...profPriv].map(i => String(i.athleteId)))];
-  mem[K.infos] = ids.map(id => ({...(profPub.find(i => same(i.athleteId, id)) || {}), ...(profPriv.find(i => same(i.athleteId, id)) || {})}));
-  if (baseRole === 'admin' && !(mem[K.athletes] || []).length && Array.isArray(local[K.athletes]) && local[K.athletes].length) U.migrate = local;
-  syncState = 'ok';
+  mem[K.infos] = Object.values(infos);
+  mem[K.medstatus] = medst;
+  mem[K.trainings] = trs.map(t => ({...(t.data || {}), id:t.id, athleteId:t.goalie_id, clubId:t.club_id}));
+  sets.forEach(s => { if (SETTINGS[s.key]) mem[SETTINGS[s.key]] = s.data ? s.data.v ?? null : null; });
+  ONLINE = true; syncState = 'ok';
+  // Ce qui vient de la base est « déjà envoyé » : seules les modifications suivantes seront écrites.
+  Object.values(K).forEach(k => { if (!LOCAL_ONLY.includes(k)) Object.entries(docsFor(k)).forEach(([p, b]) => { if (b != null) sent[p] = JSON.stringify(b); }); });
+  if (baseRole === 'admin' && Array.isArray(local[K.athletes]) && local[K.athletes].length) U.migrate = local;
   return true;
+}
+// Les fiches créées avant les comptes ont des identifiants courts : la base attend des UUID.
+// Remplace chaque identifiant de gardien dans toutes les collections d’une sauvegarde.
+function remapAthleteIds(data, clubId){
+  const club = ACC.clubs.find(c => c.id === clubId);
+  const map = {};
+  (data[K.athletes] || []).forEach(a => { map[a.id] = /^[0-9a-f-]{36}$/i.test(String(a.id)) ? a.id : crypto.randomUUID(); });
+  const fix = x => (x && x.athleteId != null && map[x.athleteId] ? {...x, athleteId:map[x.athleteId]} : x);
+  const out = {};
+  Object.entries(data).forEach(([k, v]) => {
+    if (k === K.athletes) out[k] = (v || []).map(a => ({...a, id:map[a.id], clubId: club && club.kind === 'club' ? club.id : (a.clubId || null), selectionId: club && club.kind === 'selection' ? club.id : (a.selectionId || null)}));
+    else if (k === K.medstatus) out[k] = Object.fromEntries(Object.entries(v || {}).map(([id, s]) => [map[id] || id, s]));
+    else if (k === K.active) out[k] = map[v] || v;
+    else out[k] = Array.isArray(v) ? v.map(fix) : v;
+  });
+  return out;
 }
 
 /* ================= Rôles, réglages ================= */
@@ -419,6 +543,9 @@ function cfg(){
   const c = rd(K.config, {}) || {};
   const out = {...DEF, ...c};
   out.access = {...DEF.access, ...(c.access || {})};
+  // Avec les comptes, les droits viennent de la base : entraîneurs et admin voient les onglets,
+  // le médical et les contacts restent à l’admin (le joueur a sa propre page, Ma fiche).
+  if (SUPA) out.access = Object.fromEntries(Object.keys(DEF.access).map(t => [t, ['medical', 'contacts'].includes(t) ? 'admin' : 'edit']));
   Object.entries(ACCESS_FLOOR).forEach(([t, min]) => { if (!(RANK[out.access[t]] >= RANK[min])) out.access[t] = min; });
   LISTS.forEach(k => { out[k] = normList(k, c[k]); });
   return out;
@@ -592,30 +719,48 @@ function filterBar(){
 const TABS = [['vue','Vue d’ensemble'],['infos','Informations du gardien'],['matchs','Matchs'],['entrainements','Entraînements'],['clips','Clips vidéo'],['objectifs','Évaluations et objectifs'],['medical','Médical et physique'],['documents','Documents'],['notes','Notes']];
 const GLOBAL = [['analyse','Analyse'],['rapports','Rapports PDF'],['contacts','Contacts'],['selection','Sélection'],['reglages','Réglages']];
 const SHORT = {vue:'Vue d’ensemble', infos:'Informations', matchs:'Matchs', entrainements:'Entraînements', clips:'Clips', objectifs:'Objectifs', medical:'Médical', documents:'Documents', notes:'Notes', analyse:'Analyse', rapports:'Rapports', contacts:'Contacts', selection:'Sélection', reglages:'Réglages'};
+// Onglets communs selon le compte : l’admin et les entraîneurs gardent l’application complète,
+// le joueur n’a que sa fiche (lecture seule) et son compte.
+const ACCOUNT_TABS = ['admin', 'club', 'inviter', 'ma-fiche', 'compte'];
+function globalTabs(){
+  if (!(SUPA && ONLINE)) return GLOBAL;
+  const T = CPT.T;
+  if (baseRole === 'read') return [['ma-fiche', T('nav.myCard')], ['compte', T('nav.account')]];
+  const head = baseRole === 'admin' ? [['admin', T('nav.admin')], ['inviter', T('nav.invites')]] : [['club', T('nav.club')], ['inviter', T('nav.invite')]];
+  return [...head, ...GLOBAL.filter(([t]) => t !== 'contacts' || baseRole === 'admin'), ['compte', T('nav.account')]];
+}
+const shortOf = t => SHORT[t] || (globalTabs().find(x => x[0] === t) || [, t])[1];
 function route(){
   const h = (location.hash || '').replace(/^#/, '');
-  if (/^match-[A-Za-z0-9-]+$/.test(h)) return {tab:'matchs', match:h.slice(6)};
-  if (/^fiche-[A-Za-z0-9-]+$/.test(h)) return {tab:'entrainements', fiche:h.slice(6)};
-  const all = [...TABS, ...GLOBAL].map(t => t[0]);
+  const player = SUPA && ONLINE && baseRole === 'read';
+  if (SUPA && ['nouveau-mdp', 'rejoindre'].includes(h)) return {tab:h};
+  if (!player && /^match-[A-Za-z0-9-]+$/.test(h)) return {tab:'matchs', match:h.slice(6)};
+  if (!player && /^fiche-[A-Za-z0-9-]+$/.test(h)) return {tab:'entrainements', fiche:h.slice(6)};
+  const all = [...(player ? [] : TABS), ...globalTabs()].map(t => t[0]);
   if (all.includes(h)) return {tab:h};
+  if (SUPA && ONLINE) return {tab: baseRole === 'admin' ? 'admin' : baseRole === 'edit' ? 'club' : 'ma-fiche'};
   return {tab: athlete() ? 'vue' : 'selection'};
 }
 function renderNav(r){
-  const a = athlete(), inf = a ? infoOf(a.id) : {};
+  const player = SUPA && ONLINE && baseRole === 'read';
+  const a = player ? null : athlete(), inf = a ? infoOf(a.id) : {};
   const cur = t => r.tab === t ? ' aria-current="page"' : '';
-  const visible = TABS.filter(([t]) => can(cfg().access[t]));
-  const who = a
-    ? `<a class="who" href="#selection"><b>${esc(a.name)}</b><small>${esc([inf.number ? 'N° ' + inf.number : '', a.cat].filter(Boolean).join(', '))}</small></a>`
+  const visible = player ? [] : TABS.filter(([t]) => can(cfg().access[t]));
+  const gt = globalTabs();
+  const who = player ? `<div class="who"><b>${esc((ACC.profile && ACC.profile.full_name) || ACC.user.email)}</b><small>${esc(CPT.T('role.read'))}</small></div>`
+    : a ? `<a class="who" href="#selection"><b>${esc(a.name)}</b><small>${esc([inf.number ? 'N° ' + inf.number : '', a.cat].filter(Boolean).join(', '))}</small></a>`
     : `<a class="who" href="#selection">Choisir un gardien</a>`;
+  const foot = SUPA && ONLINE
+    ? `<div style="margin-top:auto;padding:12px 10px 0;color:var(--muted);font-size:.8rem">${esc(ACC.user.email)}<br>${esc(CPT.T('role.' + baseRole))}<br><span data-sync></span><br><button class="btn btn-sm" data-act="logout" style="margin-top:8px">${esc(CPT.T('logout'))}</button></div>`
+    : `<div style="margin-top:auto;padding:12px 10px 0;color:var(--muted);font-size:.8rem">Rôle :${ROLE_LABEL[role()]}<br><span data-sync></span></div>`;
   document.getElementById('side').innerHTML =
     `<div class="brand">Goalie<b>Track</b></div>${who}` +
     (a ? visible.map(([t, l]) => `<a href="#${t}"${cur(t)}>${l}</a>`).join('') : '') +
-    `<hr>` + GLOBAL.map(([t, l]) => `<a href="#${t}"${cur(t)}>${l}</a>`).join('') +
-    `<div style="margin-top:auto;padding:12px 10px 0;color:var(--muted);font-size:.8rem">Rôle :${ROLE_LABEL[role()]}<br><span data-sync></span></div>`;
-  const chips = [...(a ? visible : []), ...GLOBAL].map(([t]) => `<a href="#${t}"${cur(t)}>${SHORT[t]}</a>`).join('');
+    `<hr>` + gt.map(([t, l]) => `<a href="#${t}"${cur(t)}>${esc(l)}</a>`).join('') + foot;
+  const chips = [...(a ? visible : []), ...gt].map(([t]) => `<a href="#${t}"${cur(t)}>${esc(shortOf(t))}</a>`).join('');
   document.getElementById('mtop').innerHTML =
     `<div class="mbar"><div class="brand">Goalie<b>Track</b></div>` +
-    (a ? `<a class="whochip" href="#selection"><b style="font-size:.92rem">${esc(a.name)}</b><small>${esc([inf.number ? 'N° ' + inf.number : '', a.cat].filter(Boolean).join(', '))}</small></a>`
+    (player ? '' : a ? `<a class="whochip" href="#selection"><b style="font-size:.92rem">${esc(a.name)}</b><small>${esc([inf.number ? 'N° ' + inf.number : '', a.cat].filter(Boolean).join(', '))}</small></a>`
        : `<a class="whochip" href="#selection">Choisir un gardien</a>`) +
     `</div><nav class="mnav" aria-label="Onglets">${chips}</nav>`;
   const curEl = document.querySelector('.mnav [aria-current]');
@@ -766,12 +911,13 @@ V.infos = () => {
       <div class="stack" style="gap:10px">${(inf.seasons || []).map((x, i) => `<div style="border:1px solid var(--line);border-radius:10px;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Saison ${esc(x.season || '')}</b><button type="button" class="btn btn-danger btn-sm" data-act="season-del" data-i="${i}">Retirer</button></div>
         <div class="fields">${['season:Saison (ex. 2026-2027)', 'club:Club', 'team:Équipe / catégorie', 'selection:Sélection (si convoqué)'].map(q => { const [k, l] = q.split(':'); return `<div class="fld"><label for="s${i}${k}">${l}</label><input class="in" id="s${i}${k}" data-s="${i}" data-sk="${k}" value="${esc(x[k] || '')}"></div>`; }).join('')}</div></div>`).join('')}
       <button type="button" class="btn" data-act="season-add" style="align-self:flex-start">Ajouter une saison</button></div></section>
+    ${SUPA && !can('admin') ? `<div class="lockbar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Coordonnées, parents et contact d’urgence : visibles par l’admin seulement.</div>` : `
     <section class="card"><h2>Coordonnées du gardien</h2><div class="fields">${f('phone', 'Téléphone', 'tel')}${f('email', 'E-mail', 'email')}${f('address', 'Adresse', 'text', ' wide')}${f('school', 'École / formation', 'text', ' wide')}</div></section>
     <section class="card"><h2>Parents et responsables légaux</h2><p class="muted small" style="margin:0 0 10px">Ces coordonnées n’apparaissent jamais dans les rapports.</p>
       <div class="stack" style="gap:10px">${(inf.guardians || []).map((g, i) => `<div style="border:1px solid var(--line);border-radius:10px;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Responsable ${i + 1}</b><button type="button" class="btn btn-danger btn-sm" data-act="guardian-del" data-i="${i}">Retirer</button></div>
         <div class="fields">${['name:Nom complet:text', 'relation:Lien:text', 'phone:Téléphone:tel', 'email:E-mail:email'].map(s => { const [k, l, t] = s.split(':'); return `<div class="fld"><label for="g${i}${k}">${l}</label><input class="in" id="g${i}${k}" data-g="${i}" data-gk="${k}" type="${t}" value="${esc(g[k] || '')}"></div>`; }).join('')}</div></div>`).join('')}
       <button type="button" class="btn" data-act="guardian-add" style="align-self:flex-start">Ajouter un responsable</button></div></section>
-    <section class="card"><h2>Contact d’urgence</h2><div class="fields">${f('emergency.name', 'Nom complet')}${f('emergency.relation', 'Lien')}${f('emergency.phone', 'Téléphone', 'tel')}</div></section>
+    <section class="card"><h2>Contact d’urgence</h2><div class="fields">${f('emergency.name', 'Nom complet')}${f('emergency.relation', 'Lien')}${f('emergency.phone', 'Téléphone', 'tel')}</div></section>`}
     <section class="card"><h2>Remarques</h2><div class="fld"><label for="i_remarks">Notes générales (hors médical)</label><textarea class="in" id="i_remarks" data-i="remarks" style="min-height:90px">${esc(inf.remarks || '')}</textarea></div></section>
     <div class="btns"><button type="button" class="btn btn-primary" data-act="infos-save">Enregistrer</button>${base.updatedAt ? `<span class="muted small" style="align-self:center">Dernière mise à jour : ${new Date(base.updatedAt).toLocaleString('fr-CH', {dateStyle:'medium', timeStyle:'short'})}</span>` : ''}</div>
   </form>`;
@@ -1253,19 +1399,21 @@ V.reglages = () => {
     ${adm ? `<button type="button" class="btn btn-sm" data-act="li-add" data-k="${k}" style="align-self:flex-start">Ajouter</button>` : ''}</div></div>`;
   return `<div class="head"><h1>Réglages</h1></div><div class="stack">
   <section class="card"><h2>Connexion et accès</h2>
-    ${ONLINE ? `<p style="margin:0 0 10px">Tu es connecté avec ton compte Claude. Ton accès : <b>${ROLE_LABEL[baseRole]}</b>${baseRole === 'admin' ? ' (propriétaire de la page)' : ''}. <span class="muted" data-sync></span></p>
-      <ul class="small" style="margin:0 0 12px;padding-left:18px"><li><b>Admin</b> : toi seul. Tu vois et modifies tout, y compris le médical.</li><li><b>Invité</b> : une personne à qui tu partages la page en lecture. Par défaut, elle voit les matchs, les statistiques et les entraînements, mais jamais les coordonnées, le médical, les notes, les évaluations ni les dossiers protégés.</li><li><b>Édition</b> : une personne invitée comme éditrice. Elle peut saisir et voit les coordonnées, pas le médical.</li></ul>
-      <p class="muted small" style="margin:0 0 12px">Les invitations se font avec le bouton de partage de la page. Les données protégées ne sont pas envoyées à l’appareil d’un invité.</p>` : `<p class="muted small" style="margin:0 0 12px">Mode local : les données restent dans ce navigateur et il n’y a pas de comptes. Le rôle ci-dessous sert à tester l’affichage.</p>`}
+    ${SUPA ? `<p style="margin:0 0 10px">Connecté : <b>${esc(ACC.user.email)}</b>, ${esc(CPT.T('role.' + baseRole))}. <span class="muted" data-sync></span></p>
+      <ul class="small" style="margin:0 0 12px;padding-left:18px"><li><b>Admin</b> : tous les clubs et tous les gardiens, seul à voir les coordonnées, les parents, le médical, les contacts et les dossiers « admin ».</li><li><b>Entraîneur</b> : les gardiens de ses clubs et sélections ; saisie, entraînements, invitations et exclusions dans ses clubs.</li><li><b>Joueur</b> : sa fiche en lecture seule (matchs, tirs, objectifs, entraînements).</li></ul>
+      <p class="muted small" style="margin:0 0 12px">Ces droits sont appliqués par la base de données : une donnée non autorisée n’est jamais envoyée à l’appareil.</p>` : `<p class="muted small" style="margin:0 0 12px">Mode démo : les données restent dans ce navigateur et il n’y a pas de comptes. Le rôle ci-dessous sert à tester l’affichage. Pour les comptes, voir le README (Supabase).</p>`}
     <div class="fields">
-    ${!ONLINE || baseRole !== 'read' ? `<div class="fld"><label for="roleSel">${ONLINE ? 'Aperçu en tant que' : 'Rôle (test)'}</label><select class="in" id="roleSel" data-chg="role">${['admin', 'edit', 'read'].filter(r => !ONLINE || RANK[r] <= RANK[baseRole]).map(r => `<option value="${r}"${role() === r ? ' selected' : ''}>${ROLE_LABEL[r]}</option>`).join('')}</select></div>` : ''}
+    ${!SUPA ? `<div class="fld"><label for="roleSel">Rôle (test)</label><select class="in" id="roleSel" data-chg="role">${['admin', 'edit', 'read'].map(r => `<option value="${r}"${role() === r ? ' selected' : ''}>${ROLE_LABEL[r]}</option>`).join('')}</select></div>` : ''}
     <div class="fld"><label for="themeSel">Thème</label><select class="in" id="themeSel" data-chg="theme">${[['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']].map(([v, l]) => `<option value="${v}"${theme === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div></div></section>
-  <section class="card"><h2>Accès par dossier</h2>
+  ${SUPA ? '' : `<section class="card"><h2>Accès par dossier</h2>  <section class="card"><h2>Accès par dossier</h2>
     <p class="muted small" style="margin:0 0 10px">${ONLINE ? 'Ce réglage décide aussi quelles données sont envoyées à chaque personne : un dossier réservé n’est jamais transmis à l’appareil d’un rôle inférieur.' : 'En ligne, ce réglage décide aussi quelles données sont envoyées à chaque rôle.'} Vue d’ensemble, Analyse et Rapports utilisent les données de Matchs. Le médical reste réservé à l’admin.</p>
-    <div class="fields">${TABS.map(([t, l]) => { const min = ACCESS_FLOOR[t] || 'read'; return `<div class="fld"><label for="acc_${t}">${l}</label><select class="in" id="acc_${t}" data-acc="${t}"${adm && min !== 'admin' ? '' : ' disabled'}>${[['read', 'Tous les rôles'], ['edit', 'Édition et admin'], ['admin', 'Admin seulement']].filter(([v]) => RANK[v] >= RANK[min]).map(([v, x]) => `<option value="${v}"${c.access[t] === v ? ' selected' : ''}>${x}</option>`).join('')}</select></div>`; }).join('')}</div></section>
+    <div class="fields">${TABS.map(([t, l]) => { const min = ACCESS_FLOOR[t] || 'read'; return `<div class="fld"><label for="acc_${t}">${l}</label><select class="in" id="acc_${t}" data-acc="${t}"${adm && min !== 'admin' ? '' : ' disabled'}>${[['read', 'Tous les rôles'], ['edit', 'Édition et admin'], ['admin', 'Admin seulement']].filter(([v]) => RANK[v] >= RANK[min]).map(([v, x]) => `<option value="${v}"${c.access[t] === v ? ' selected' : ''}>${x}</option>`).join('')}</select></div>`; }).join('')}</div></section>`}
   <section class="card"><h2>Listes de saisie</h2><p class="muted small" style="margin:0 0 10px">Renommer un élément met à jour tout l’historique. Un élément retiré n’est plus proposé à la saisie, mais les tirs déjà saisis le gardent.</p><div class="fields">${ta('saveTypes', 'Types d’arrêts')}${ta('shotTypes', 'Types de tir')}${ta('exits', 'Sorties')}${ta('skills', 'Compétences évaluées')}${ta('contactCats', 'Catégories de contacts')}</div>
     ${adm ? '<div class="btns" style="margin-top:12px"><button class="btn btn-primary" data-act="cfg-save">Enregistrer les réglages</button><button class="btn" data-act="cfg-default">Revenir aux listes d’origine</button></div>' : '<p class="muted small">Seul l’admin peut modifier les réglages.</p>'}</section>
-  <section class="card"><h2>Données</h2><p class="muted small" style="margin:0 0 10px">${ONLINE ? 'Les données sont enregistrées avec la page, dans ton compte : tu les retrouves sur ton téléphone et ton ordinateur.' : 'Tout est enregistré dans ce navigateur, sur cet appareil.'} Fais une sauvegarde régulière.</p>
-    <div class="btns"><button class="btn" data-act="cfg-export">Exporter une sauvegarde (.json)</button>${adm ? `<label class="btn" for="importFile">Importer une sauvegarde</label><input id="importFile" type="file" accept=".json,application/json" data-chg="import" hidden><button class="btn" data-act="cfg-demo">Charger un exemple</button><button class="btn btn-danger" data-act="cfg-wipe">Tout effacer</button>` : ''}</div></section>
+  <section class="card"><h2>Données</h2><p class="muted small" style="margin:0 0 10px">${SUPA ? 'Les données sont enregistrées dans la base Supabase : tu les retrouves sur ton téléphone et ton ordinateur. L’export contient seulement ce que ton compte peut lire.' : 'Tout est enregistré dans ce navigateur, sur cet appareil.'} Fais une sauvegarde régulière.</p>
+    ${SUPA && adm ? `<div class="fld" style="max-width:360px;margin-bottom:10px"><label for="importClub">Club des gardiens importés</label><select class="in" id="importClub" data-chg="import-club">${ACC.clubs.map(cl => `<option value="${esc(cl.id)}"${U.importClub === cl.id ? ' selected' : ''}>${esc(cl.name)}${cl.kind === 'selection' ? ' (sélection)' : ''}</option>`).join('')}</select></div>` : ''}
+    <div class="btns"><button class="btn" data-act="cfg-export">Exporter une sauvegarde (.json)</button>${adm && (!SUPA || ACC.clubs.length) ? `<label class="btn" for="importFile">Importer une sauvegarde</label><input id="importFile" type="file" accept=".json,application/json" data-chg="import" hidden>` : ''}${adm && !SUPA ? `<button class="btn" data-act="cfg-demo">Charger un exemple</button><button class="btn btn-danger" data-act="cfg-wipe">Tout effacer</button>` : ''}</div>
+    ${SUPA && adm && !ACC.clubs.length ? '<p class="muted small" style="margin:10px 0 0">Crée d’abord un club dans Administration pour pouvoir importer des gardiens.</p>' : ''}</section>
   </div>`;
 };
 
@@ -1274,17 +1422,25 @@ const NEEDS_ATHLETE = ['vue', 'infos', 'matchs', 'entrainements', 'clips', 'obje
 function applyTheme(){ const t = rd(K.theme, 'auto'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
 function render(){
   EVC = null;
+  if (SUPA){
+    // Sans session : écrans de connexion (l’application et ses données ne sont pas affichées).
+    document.querySelector('.app').hidden = !ONLINE;
+    document.getElementById('auth').hidden = ONLINE;
+    if (!ONLINE) return CPT.renderAuth();
+  }
   if (!athlete() && athletes().length) wr(K.active, athletes()[0].id);
   const r = route(), main = document.getElementById('main');
   renderNav(r);
   let html;
-  if (NEEDS_ATHLETE.includes(r.tab) && !athlete()) html = noAthlete;
+  if (ACCOUNT_TABS.includes(r.tab) || r.tab === 'nouveau-mdp' || r.tab === 'rejoindre') html = V[r.tab](r);
+  else if (NEEDS_ATHLETE.includes(r.tab) && !athlete()) html = noAthlete;
   else if (cfg().access[r.tab] && !can(cfg().access[r.tab])) html = locked(r.tab === 'medical' ? 'Le dossier médical est réservé à l’admin.' : r.tab === 'infos' ? 'Ce dossier contient les coordonnées des parents : réservé aux rôles Édition et Admin.' : r.tab === 'contacts' ? 'Le répertoire de contacts est réservé aux rôles Édition et Admin.' : '');
   else html = V[r.tab](r);
-  if (U.migrate) html = `<div class="notice noprint" style="margin-bottom:16px">Des données GoalieTrack existent déjà dans ce navigateur. <div class="btns" style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="migrate">Les envoyer vers mon compte</button><button class="btn btn-sm" data-act="migrate-skip">Ignorer</button></div></div>` + html;
+  if (U.migrate && SUPA) html = `<div class="notice noprint" style="margin-bottom:16px">Des gardiens GoalieTrack sont enregistrés dans ce navigateur (mode démo). Tu peux les ajouter à un club de ton compte.${ACC.clubs.length ? `<div class="row" style="margin-top:8px;align-items:flex-end;gap:8px"><div class="fld" style="flex:0 1 280px"><label for="migClub">Club</label><select class="in" id="migClub" data-chg="import-club">${ACC.clubs.map(cl => `<option value="${esc(cl.id)}"${U.importClub === cl.id ? ' selected' : ''}>${esc(cl.name)}</option>`).join('')}</select></div><div class="btns"><button class="btn btn-primary btn-sm" data-act="migrate">Ajouter au club</button><button class="btn btn-sm" data-act="migrate-skip">Ignorer</button></div></div>` : `<div class="btns" style="margin-top:8px"><a class="btn btn-sm" href="#admin">Créer un club d’abord</a><button class="btn btn-sm" data-act="migrate-skip">Ignorer</button></div>`}</div>` + html;
+  else if (U.migrate) html = `<div class="notice noprint" style="margin-bottom:16px">Des données GoalieTrack existent déjà dans ce navigateur. <div class="btns" style="margin-top:8px"><button class="btn btn-primary btn-sm" data-act="migrate">Les envoyer vers mon compte</button><button class="btn btn-sm" data-act="migrate-skip">Ignorer</button></div></div>` + html;
   if (ONLINE && U.previewRole) html = `<div class="notice noprint" style="margin-bottom:16px">Aperçu en tant que : ${ROLE_LABEL[role()]}. Change-le dans Réglages pour revenir à ton accès.</div>` + html;
   main.innerHTML = html;
-  document.title = 'GoalieTrack – ' + (r.match ? 'Match' : r.fiche ? 'Fiche' : (SHORT[r.tab] || ''));
+  document.title = 'GoalieTrack – ' + (r.match ? 'Match' : r.fiche ? 'Fiche' : (shortOf(r.tab) || ''));
   setSync(ONLINE ? syncState : 'local');
   bindPads();
 }
@@ -1335,7 +1491,18 @@ function keepDraftInputs(){ document.querySelectorAll('[data-d]').forEach(el => 
 const A = {};
 A['set-active'] = d => { wr(K.active, d.id); U.infoDraft = null; newDraft(); window.dispatchEvent(new CustomEvent('goalietrack:athlete-selected', {detail:{athleteId:d.id}})); location.hash = '#vue'; render(); };
 A['sel-cat'] = d => { U.selCat = d.v; render(); };
-A['athlete-add'] = () => openForm({title:'Nouveau gardien', fields:[{k:'name', label:'Nom complet', required:true}, {k:'cat', label:'Catégorie', ph:'ex. U18 AAA'}], onSave: o => { const a = {id:uid(), name:o.name, cat:o.cat, createdAt:new Date().toISOString()}; upsert(K.athletes, a); if (!activeId()) wr(K.active, a.id); }});
+A['athlete-add'] = () => {
+  // Avec les comptes, chaque fiche appartient à un club (ou une sélection) que l’on entraîne.
+  const clubs = SUPA ? manageableClubs() : [];
+  if (SUPA && !clubs.length) return toast(baseRole === 'admin' ? 'Crée d’abord un club dans Administration.' : 'Tu n’entraînes aucun club.');
+  openForm({title:'Nouveau gardien', fields:[{k:'name', label:'Nom complet', required:true}, {k:'cat', label:'Catégorie', ph:'ex. U18 AAA'},
+    ...(SUPA ? [{k:'club', label:'Club ou sélection', type:'select', options:clubs.map(cl => [cl.id, cl.name + (cl.kind === 'selection' ? ' (sélection)' : '')])}] : [])],
+  onSave: o => {
+    const a = {id:newId(), name:o.name, cat:o.cat, createdAt:new Date().toISOString()};
+    if (SUPA){ const cl = clubs.find(x => x.id === o.club) || clubs[0]; if (cl.kind === 'selection') a.selectionId = cl.id; else a.clubId = cl.id; }
+    upsert(K.athletes, a); if (!activeId()) wr(K.active, a.id);
+  }});
+};
 A['athlete-edit'] = d => { const a = athletes().find(x => same(x.id, d.id)); if (!a) return; openForm({title:'Modifier le gardien', fields:[{k:'name', label:'Nom complet', required:true}, {k:'cat', label:'Catégorie'}], values:a, onSave: o => upsert(K.athletes, o),
   onDelete: can('admin') ? () => { [K.events, K.matches, K.trainings, K.goals, K.infos, K.clips, K.evals, K.medical, K.folders, K.docs, K.notes].forEach(k => wr(k, list(k).filter(x => !same(x.athleteId, a.id)))); removeFrom(K.athletes, a.id); if (same(activeId(), a.id)) wr(K.active, null); } : null}); };
 
@@ -1531,7 +1698,22 @@ CHG['f-season'] = el => { U.fSeason = el.value; U.anScope = 'season'; U.repSubje
 CHG['f-cat'] = el => { U.fCat = el.value; U.anScope = 'season'; U.repSubject = 'season'; render(); };
 CHG['mx'] = el => { U.mx[el.dataset.k] = el.value; render(); };
 CHG['f-side'] = el => { U.fSide = el.value; U.anScope = 'season'; U.repSubject = 'season'; render(); };
-A['migrate'] = () => { const loc = U.migrate; U.migrate = null; if (!loc) return; [K.folders, ...Object.keys(loc).filter(k => k !== K.folders)].forEach(k => { if (loc[k] != null) wr(k, loc[k]); }); if (migrateData()) repersistAll(); render(); toast('Données de cet appareil envoyées vers ton compte'); };
+// Comptes : on AJOUTE les gardiens d’une sauvegarde (ou de cet appareil) au club choisi, sans rien effacer en base.
+function mergeIntoAccount(data, clubId){
+  const d = remapAthleteIds(data, clubId);
+  const have = athletes();
+  wr(K.athletes, [...have, ...(d[K.athletes] || []).filter(a => !have.some(x => same(x.id, a.id)))]);
+  const keys = Object.keys(d).filter(k => k.startsWith('goalietrack.') && d[k] != null && !LOCAL_ONLY.includes(k) && ![K.athletes, K.config].includes(k));
+  keys.sort((a, b) => (b === K.folders) - (a === K.folders)).forEach(k => {
+    const v = d[k];
+    if (Array.isArray(v)){ const cur = list(k); wr(k, [...cur, ...v.filter(x => !(x && x.id != null && cur.some(y => same(y.id, x.id))))]); }
+    else if (k === K.medstatus) wr(k, {...(rd(k, {}) || {}), ...v});
+  });
+}
+CHG['import-club'] = el => { U.importClub = el.value; };
+A['migrate'] = () => {
+  if (SUPA){ const loc = U.migrate; U.migrate = null; if (!loc) return; const club = U.importClub || (ACC.clubs[0] || {}).id; if (!club){ toast('Crée d’abord un club dans Administration.'); render(); return; } mergeIntoAccount(loc, club); render(); toast('Gardiens de cet appareil ajoutés au club'); return; }
+  const loc = U.migrate; U.migrate = null; if (!loc) return; [K.folders, ...Object.keys(loc).filter(k => k !== K.folders)].forEach(k => { if (loc[k] != null) wr(k, loc[k]); }); if (migrateData()) repersistAll(); render(); toast('Données de cet appareil envoyées vers ton compte'); };
 A['migrate-skip'] = () => { U.migrate = null; render(); };
 CHG['theme'] = el => { wr(K.theme, el.value); applyTheme(); };
 async function addVideoFile(file, existing){
@@ -1552,6 +1734,12 @@ CHG['import'] = el => {
     try{
       const j = JSON.parse(r.result);
       if (!j || j.app !== 'GoalieTrack' || typeof j.data !== 'object') throw new Error('format');
+      if (SUPA){
+        const club = ACC.clubs.find(c => c.id === (U.importClub || (ACC.clubs[0] || {}).id));
+        if (!club) return toast('Crée d’abord un club dans Administration.');
+        if (!confirm(`Ajouter les gardiens de cette sauvegarde à « ${club.name} » ? Rien n’est effacé.`)) return;
+        mergeIntoAccount(j.data, club.id); render(); toast('Sauvegarde ajoutée'); return;
+      }
       if (!confirm('Remplacer les données actuelles par cette sauvegarde ?')) return;
       // Sauvegarde d’une ancienne version sans réglages : force la migration de ses données.
       const jc = j.data[K.config];
@@ -1664,14 +1852,33 @@ function loadDemo(){
   wr(K.active, aid);
 }
 
+/* ================= Comptes : écrans (js/comptes.js) ================= */
+// Le module reçoit les outils de l’application dont il a besoin ; il ajoute ses vues (V) et ses actions (A).
+const CPT = window.GTComptes ? window.GTComptes.install({
+  SUPA, sb, ACC, K, U, V, A, CHG, esc, toast, render, list, rd, wr, upsert, athletes, infoOf, same, uid,
+  st, allEv, mSide, heatGrid, heatKey, matchTable, weakPoints, fmtPct, fmtDate, todayISO, openForm,
+  loadAccount, manageableClubs, coachOf, role: () => baseRole, isOnline: () => ONLINE
+}) : {T: k => k, renderAuth: () => {}};
+// Session Supabase : connexion, puis chargement des données autorisées pour ce compte.
+async function enterAccount(){
+  try { await loadAccount(); }
+  catch(e){ console.error('[GoalieTrack] chargement du compte', e); ACC.loadError = true; }
+  if (ONLINE && migrateData()) repersistAll();
+}
+CPT.enterAccount = enterAccount;
+
 applyTheme();
-if (window.claude && typeof window.claude.use === 'function'){
-  document.getElementById('main').innerHTML = '<div class="empty"><h2>Chargement des données…</h2></div>';
-  initOnline().then(ok => {
-    if (!ok) toast('Données du compte indisponibles : mode local sur cet appareil.');
-    if (migrateData()) repersistAll();
-    render();
-  }, () => render());
+if (SUPA){
+  render();
+  sb.auth.onAuthStateChange((event) => {
+    // Lien « mot de passe oublié » : la session de récupération ouvre l’écran du nouveau mot de passe.
+    if (event === 'PASSWORD_RECOVERY'){ U.recovery = true; setTimeout(() => { location.hash = '#nouveau-mdp'; render(); }, 0); }
+    if (event === 'SIGNED_OUT' && ONLINE) location.reload();
+  });
+  sb.auth.getSession().then(async ({data}) => {
+    if (data && data.session) await enterAccount();
+    ACC.booting = false; render();
+  }, () => { ACC.booting = false; render(); });
 } else { migrateData(); render(); }
 })();
 </script>

@@ -43,7 +43,7 @@ insert into public.goalies (id, club_id, selection_id, user_id, name) values
 insert into public.goalie_records (goalie_id, collection, data)
 select g, c, '{"items":[]}'::jsonb
 from unnest(array['b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000003']::uuid[]) g,
-     unnest(array['matches', 'events.m1', 'notes', 'infos']) c;
+     unnest(array['matches', 'events.m1', 'notes', 'infos', 'profile']) c;
 insert into public.goalie_sensitive (goalie_id, collection, data) values
   ('b0000000-0000-4000-8000-000000000001', 'medical', '{"items":[{"text":"confidentiel"}]}'),
   ('b0000000-0000-4000-8000-000000000003', 'infos', '{"items":[{"phone":"079"}]}');
@@ -59,7 +59,7 @@ select set_config('request.jwt.claims', '{"sub":"a0000000-0000-4000-8000-0000000
 select is((select count(*)::int from public.goalies), 2, 'entraîneur A : voit les 2 fiches de son club');
 select is((select count(*)::int from public.goalies where club_id = 'c0000000-0000-4000-8000-000000000002'), 0, 'entraîneur A : ne voit aucune fiche du club B');
 select is((select count(*)::int from public.goalie_records where goalie_id = 'b0000000-0000-4000-8000-000000000003'), 0, 'entraîneur A : ne lit aucune donnée du gardien du club B');
-select is((select count(*)::int from public.goalie_records where goalie_id = 'b0000000-0000-4000-8000-000000000001'), 4, 'entraîneur A : lit toutes les données de son gardien, notes comprises');
+select is((select count(*)::int from public.goalie_records where goalie_id = 'b0000000-0000-4000-8000-000000000001'), 5, 'entraîneur A : lit toutes les données de son gardien, notes comprises');
 select is((select count(*)::int from public.trainings), 1, 'entraîneur A : ne voit que les entraînements de son club');
 select is((select count(*)::int from public.clubs), 1, 'entraîneur A : ne voit que son club');
 select is((select count(*)::int from public.goalie_sensitive), 0, 'entraîneur A : aucune donnée sensible (admin seulement)');
@@ -87,7 +87,7 @@ select is((select array_agg(name order by name) from public.goalies), array['Gar
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-4000-8000-000000000004","role":"authenticated"}', true);
 select is((select array_agg(name order by name) from public.goalies), array['Gardien A1'], 'joueur 1 : ne voit que sa propre fiche');
 select is((select count(*)::int from public.goalie_records where goalie_id <> 'b0000000-0000-4000-8000-000000000001'), 0, 'joueur 1 : ne lit aucune autre fiche');
-select is((select array_agg(collection order by collection) from public.goalie_records), array['events.m1', 'infos', 'matches'], 'joueur 1 : lit ses matchs, ses tirs et sa fiche, pas les notes');
+select is((select array_agg(collection order by collection) from public.goalie_records), array['events.m1', 'infos', 'matches'], 'joueur 1 : lit ses matchs, ses tirs et sa fiche publique, ni les notes ni la partie entraîneurs');
 select is((select count(*)::int from public.goalie_sensitive), 0, 'joueur 1 : pas d’accès à son dossier médical');
 select is((select count(*)::int from public.trainings), 1, 'joueur 1 : voit ses entraînements');
 select is((select count(*)::int from public.profiles), 1, 'joueur 1 : ne voit que son profil');

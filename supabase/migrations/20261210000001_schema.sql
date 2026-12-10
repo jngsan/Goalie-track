@@ -53,7 +53,7 @@ create index goalies_user_idx on public.goalies (user_id);
 -- data = {"items": [...]} ou {"v": ...}. Jamais de données sensibles ici.
 create table public.goalie_records (
   goalie_id uuid not null references public.goalies (id) on delete cascade,
-  collection text not null check (collection ~ '^(matches|events\.[A-Za-z0-9_-]{1,64}|sheets|tvideos|clips|goals|evals|notes|infos|folders\.(read|edit)|docs\.(read|edit))$'),
+  collection text not null check (collection ~ '^(matches|events\.[A-Za-z0-9_-]{1,64}|sheets|tvideos|clips|goals|evals|notes|infos|profile|folders\.(read|edit)|docs\.(read|edit))$'),
   data jsonb not null default '{}'::jsonb check (octet_length(data::text) <= 2000000),
   updated_at timestamptz not null default now(),
   updated_by uuid,
