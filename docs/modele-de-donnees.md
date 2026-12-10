@@ -1,4 +1,4 @@
-# Modèle de données (version locale)
+# Modèle de données
 
 Chaque collection est un tableau JSON stocké dans `localStorage` sous la clé indiquée. Les éléments propres à un gardien portent un champ `athleteId`. Les identifiants sont des chaînes générées par le navigateur.
 
@@ -52,26 +52,27 @@ Les données enregistrent un **code**, jamais le libellé affiché. Renommer un 
 - Un élément ajouté dans Réglages reçoit un code `c_…`. Un élément retiré reste dans la liste avec `off: true` : il n’est plus proposé à la saisie, mais l’historique garde son libellé.
 - Migration : au chargement (et après un import), si `config.schema` est absent ou inférieur à 2, les anciens libellés français sont convertis en codes. Une valeur inconnue (élément ajouté à la main dans une ancienne version) devient son propre code. En ligne, seul l’admin lance la migration.
 
-## Version en ligne : niveaux de partage
+## Version en ligne (Supabase)
 
-Les données partagées sont rangées en trois niveaux : `pub` (tous, invités compris), `sens` (Édition et Admin) et `own` (Admin seulement). Chaque collection va dans le niveau choisi pour **son onglet** dans Réglages › Accès par dossier. Un onglet réservé n’est donc jamais envoyé à l’appareil d’un rôle inférieur.
+Le site garde le même format JSON en mémoire. En mode comptes, chaque collection est rangée dans une table Postgres selon qui a le droit de la lire. Les règles sont dans `supabase/migrations/` ; la RLS est activée sur toutes les tables.
 
-| Onglet | Collections | Par défaut | Minimum |
+| Table | Contenu | Qui lit | Qui écrit |
 |---|---|---|---|
-| Matchs (et Vue d’ensemble, Analyse, Rapports) | `matches`, `events` | `pub` | – |
-| Entraînements | `trainings`, `sheets`, `tvideos` | `pub` | – |
-| Clips vidéo | `clips` | `pub` | – |
-| Évaluations et objectifs | `goals`, `evals` | `sens` | – |
-| Notes | `notes` | `sens` | – |
-| Informations du gardien | `infos` (partie privée) | `sens` | `sens` |
-| Contacts | `contacts` | `sens` | `sens` |
-| Médical et physique | `medical`, `medstatus` | `own` | `own` |
-| – | `athletes`, `config`, `exlib`, `infos` (carte publique) | `pub` | – |
-| Documents | `folders`, `docs` | selon le niveau de chaque dossier | – |
+| `profiles` | Rôle global (`admin`, `entraineur`, `joueur`), nom, langue | Soi-même, ses entraîneurs, l’admin | Soi-même (nom et langue seulement) |
+| `clubs` | Clubs et sélections (`kind`) | Membres du club, admin | Admin |
+| `memberships` | Lien compte ↔ club (`role_in_club`) | Soi-même, entraîneurs du club, admin | Fonctions SQL seulement (invitation acceptée, exclusion) |
+| `goalies` | Fiche du gardien : `club_id`, `selection_id` facultative, `user_id` du compte relié | Entraîneurs du club ou de la sélection, le joueur relié, admin | Entraîneurs du club, admin |
+| `goalie_records` | Une ligne par gardien et par collection (`matches`, `events.<match>`, `sheets`, `tvideos`, `clips`, `goals`, `evals`, `notes`, `infos`, `profile`, `folders.read/edit`, `docs.read/edit`) | Entraîneurs et admin. Le joueur relié lit seulement `matches`, `events.*`, `goals` et `infos` | Entraîneurs, admin |
+| `goalie_sensitive` | `infos` (coordonnées, parents, contact d’urgence), `medical`, `medstatus`, `folders.admin`, `docs.admin` | Admin | Admin |
+| `trainings` | Séances, rattachées à un club | Entraîneurs du club, le joueur concerné, admin | Entraîneurs du club, admin |
+| `settings` | `config`, `exlib`, `contacts` | `config` et `exlib` : tous les connectés. `contacts` : admin | `exlib` : entraîneurs. Le reste : admin |
+| `invitations` | E-mail, club, rôle, fiche, empreinte SHA-256 du jeton, expiration, utilisation, annulation | Auteur, entraîneurs du club, admin (sans l’empreinte) | Edge Functions et fonctions SQL seulement |
+| `audit_log` | Journal : qui, quoi, qui est concerné, quand | Admin | Fonctions SQL seulement |
 
-- La carte publique d’un gardien contient seulement : prénom, nom, catégorie, club, équipe, numéro, main de la mitaine, style, saisons. Taille, poids, date de naissance, statut de mineur et coordonnées restent dans la partie privée.
-- Quand l’admin change un niveau d’accès, chaque collection concernée est réécrite dans son nouveau niveau et effacée de l’ancien.
-- Ces niveaux ne protègent que si la plateforme refuse vraiment la lecture de `sens` et `own` aux rôles inférieurs : c’est à vérifier côté serveur.
+- La fiche « Informations » est découpée en trois : `infos` (carte visible du joueur : nom, numéro, catégorie, club, main de la mitaine, style, saisons), `profile` (taille, poids, date de naissance, remarques : staff seulement) et `goalie_sensitive.infos` (coordonnées, parents, contact d’urgence : admin seulement).
+- Les dossiers de documents vont dans `goalie_records` ou `goalie_sensitive` selon leur niveau (`read` / `edit` / `admin`).
+- Les identifiants des gardiens sont des UUID. Une sauvegarde du mode démo importée par l’admin reçoit de nouveaux identifiants et est rattachée au club choisi.
+- La vue `invitations_status` calcule le statut affiché : `en_attente`, `expiree`, `acceptee`, `annulee`.
 
 ## Coordonnées des schémas
 

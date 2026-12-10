@@ -6,3 +6,13 @@ goalietrack-sauvegarde-*.json
 montage-goalietrack-*.csv
 rapport-*.html
 fiche-entrainement-*.html
+# Clés et réglages locaux : ne jamais les envoyer sur GitHub
+config.js
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+# Outils de développement
+node_modules/

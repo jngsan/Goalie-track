@@ -1,0 +1,13 @@
+{
+  "name": "goalie-track",
+  "private": true,
+  "type": "module",
+  "description": "Outils de développement seulement : le site n'a pas besoin de build.",
+  "scripts": {
+    "test:rls": "node scripts/test-rls.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@supabase/supabase-js": "2.120.0"
+  }
+}
